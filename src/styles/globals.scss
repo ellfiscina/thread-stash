@@ -1,5 +1,8 @@
+@import "custom.scss";
+@import "node_modules/bootstrap/scss/bootstrap";
+
 :root {
-  --background: #ffffff;
+  --background: color: var(--white);
   --foreground: #171717;
 }
 
@@ -39,4 +42,9 @@ a {
   html {
     color-scheme: dark;
   }
+}
+
+.nav-link.active {
+  color: $primary;
+  border-bottom: 4px solid $primary;
 }

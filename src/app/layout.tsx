@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v13-appRouter";
+import '@/styles/globals.scss';
+
+import type { Metadata } from 'next';
 import { Roboto } from 'next/font/google';
-import { ThemeProvider } from '@mui/material/styles';
-import theme from '../utils/theme';
-import "./globals.css";
+
+import BootstrapClient from '@/lib/bootstrap-client';
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],
@@ -13,8 +13,8 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Thread Stash",
-  description: "Control your stash of embroidery floss",
+  title: 'Thread Stash',
+  description: 'Control your stash of embroidery floss',
 };
 
 export default function RootLayout({
@@ -23,13 +23,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={roboto.variable}>
+    <html lang='en' className={roboto.variable}>
       <body>
-        <AppRouterCacheProvider>
-          <ThemeProvider theme={theme}>
-            {children}
-          </ThemeProvider>
-        </AppRouterCacheProvider>
+        <div className='container'>{children}</div>
+        <BootstrapClient />
       </body>
     </html>
   );

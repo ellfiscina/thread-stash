@@ -1,7 +1,7 @@
-import { Thread, ThreadList } from "./types";
+import { Thread, ThreadList } from './types';
 
 export const groupedByCollection = (threads: ThreadList[]) => {
-    const map = new Map<string, Thread[]>();
+  const map = new Map<string, Thread[]>();
 
   for (const thread of threads) {
     const key = thread.collection;
@@ -13,6 +13,6 @@ export const groupedByCollection = (threads: ThreadList[]) => {
 
   return Array.from(map, ([collection, threads]) => ({
     collection,
-    threads
+    threads,
   }));
-}
+};
