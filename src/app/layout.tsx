@@ -1,8 +1,10 @@
 import '@/styles/globals.scss';
+import '@fortawesome/fontawesome-svg-core/styles.css';
 
 import type { Metadata } from 'next';
 import { Roboto } from 'next/font/google';
 
+import Nav from '@/components/layout/nav';
 import BootstrapClient from '@/lib/bootstrap-client';
 
 const roboto = Roboto({
@@ -25,7 +27,8 @@ export default function RootLayout({
   return (
     <html lang='en' className={roboto.variable}>
       <body>
-        <div className='container'>{children}</div>
+        <Nav />
+        {children}
         <BootstrapClient />
       </body>
     </html>

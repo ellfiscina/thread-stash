@@ -1,24 +1,24 @@
 export interface Thread {
   id: number;
   number: string;
-  name: string;
-  color: string;
   amount: number;
-  is_discontinued: boolean;
 }
 
 export interface ThreadList extends Thread {
+  name: string;
+  color: string;
   collection_id: number;
   collection: string;
+  is_discontinued: boolean;
 }
 
-export type Project = {
+export interface Project {
   id: number;
   name: string;
-};
+  status: string;
+  created_at: string;
+}
 
-export type ProjectDetails = {
-  id: number;
-  name: string;
-  thread_number: number[];
-};
+export interface ProjectDetails extends Project {
+  threads: Thread[];
+}
