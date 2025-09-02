@@ -7,7 +7,7 @@ const ThreadList = async () => {
   const data = groupedByCollection(await fetchThreads());
 
   return (
-    <div className='container mt-4'>
+    <div className='container my-4'>
       {data.map((rows, index) => (
         <div key={`collection-${index}`} className='my-2'>
           <h6>{rows.collection}</h6>

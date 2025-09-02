@@ -12,7 +12,7 @@ const ProjectList = async ({
   const id = (await searchParams).id;
   return (
     <>
-      <div className='container mt-4'>
+      <div className='container my-4'>
         <ul className='list-group'>
           {projects.map((project, index) => (
             <ProjectListItem key={`thread-${index}`} project={project} />

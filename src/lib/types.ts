@@ -1,15 +1,18 @@
-export interface Thread {
+export interface ProjectThread {
   id: number;
   number: string;
   amount: number;
 }
 
-export interface ThreadList extends Thread {
+export interface Thread extends ProjectThread {
   name: string;
   color: string;
+  is_discontinued: boolean;
+}
+
+export interface ThreadList extends Thread {
   collection_id: number;
   collection: string;
-  is_discontinued: boolean;
 }
 
 export interface Project {
@@ -20,5 +23,5 @@ export interface Project {
 }
 
 export interface ProjectDetails extends Project {
-  threads: Thread[];
+  threads: ProjectThread[];
 }
