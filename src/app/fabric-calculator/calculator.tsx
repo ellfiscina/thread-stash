@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 
-const fabricCounts = [11, 14, 16, 18, 20, 22, 24];
+import { fabricCounts } from '@/lib/fabric-count';
 
 const Calculator = () => {
   const [patternHeight, setPatternHeight] = useState<number>();
   const [patternWidth, setPatternWidth] = useState<number>();
   const [unit, setUnit] = useState<'cm' | 'in'>('cm');
+  const [isOverTwo, setIsOverTwo] = useState<boolean>(false);
 
   const getFinalSize = (
     inches: number,
@@ -15,7 +16,7 @@ const Calculator = () => {
     borderSize: number,
   ) => {
     const size = isInches ? inches : inches * 2.54;
-    return Number((size + borderSize).toFixed(1));
+    return Number((size + 2 * borderSize).toFixed(1));
   };
 
   const calculatePatternDimensions = (e: React.FormEvent<HTMLFormElement>) => {
@@ -24,11 +25,16 @@ const Calculator = () => {
     const formData = new FormData(e.currentTarget);
     const stHeight = Number(formData.get('stitchesHeight')) || 0;
     const stWidth = Number(formData.get('stitchesWidth')) || 0;
-    const fabricCount = Number(formData.get('fabricCount')) || 0;
+    let fabricCount = Number(formData.get('fabricCount')) || 0;
     const borderSize = Number(formData.get('borderSize')) || 0;
     const isInches = Boolean(formData.get('isInches'));
+    const overTwo = Boolean(formData.get('overTwo'));
 
-    if (stHeight > 0 && stWidth > 0 && fabricCount) {
+    if (stHeight > 0 && stWidth > 0 && fabricCount > 0) {
+      if (overTwo) {
+        fabricCount = fabricCount / 2;
+      }
+
       const heightInInches = stHeight / fabricCount;
       const widthInInches = stWidth / fabricCount;
 
@@ -64,18 +70,36 @@ const Calculator = () => {
         </div>
         <hr />
         <h5 className='mt-4 mb-3'>Fabric details</h5>
+        <div className='form-check mb-3'>
+          <input
+            className='form-check-input'
+            type='checkbox'
+            name='overTwo'
+            id='overTwo'
+            checked={isOverTwo}
+            onChange={(e) => setIsOverTwo(e.target.checked)}
+          />
+          <label className='form-check-label' htmlFor='overTwo'>
+            Linen over 2
+          </label>
+        </div>
         <div className='row mb-3 align-items-center'>
           <label htmlFor='fabricCount' className='col-sm-3 col-form-label'>
             Fabric count (threads per inch)
           </label>
           <div className='col-sm-9'>
             <select className='form-select' name='fabricCount' id='fabricCount'>
-              {fabricCounts.map((count) => (
-                <option
-                  key={`${count}-count`}
-                  value={count}
-                >{`${count} count`}</option>
-              ))}
+              {fabricCounts.map((count) => {
+                const effective = isOverTwo ? count / 2 : count;
+                const label = isOverTwo
+                  ? `${count} count (→ ${effective})`
+                  : `${count} count`;
+                return (
+                  <option key={`${count}-count`} value={count}>
+                    {label}
+                  </option>
+                );
+              })}
             </select>
           </div>
         </div>
