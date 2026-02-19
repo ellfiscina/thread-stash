@@ -1,0 +1,205 @@
+// ─── Shared ────────────────────────────────────────────────────────────────
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+
+  &::after {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 1px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+}
+
+.sectionHeading {
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 0;
+}
+
+.accentItalic {
+  font-style: italic;
+  color: #9c7bb2;
+}
+
+// ─── Hero ──────────────────────────────────────────────────────────────────
+
+.heroSection {
+  background: #faf7f2;
+  padding: 7rem 0 6rem;
+}
+
+.heroDesc {
+  font-size: 1.05rem;
+  color: #6b6b6b;
+  line-height: 1.75;
+  max-width: 40ch;
+  margin-bottom: 2rem;
+}
+
+.heroCta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.swatchGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+
+// ─── Features ──────────────────────────────────────────────────────────────
+
+.featuresSection {
+  background: #ffffff;
+  padding: 6rem 0;
+  border-top: 1px solid #efefef;
+}
+
+.featuresDesc {
+  font-size: 1rem;
+  color: #6b6b6b;
+  line-height: 1.75;
+  max-width: 38ch;
+}
+
+.featureCard {
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;
+  padding: 1.75rem;
+  height: 100%;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: #dfb0ff;
+    box-shadow: 0 6px 24px rgba(156, 123, 178, 0.12);
+  }
+}
+
+.featureIcon {
+  font-size: 1.4rem;
+  color: #9c7bb2;
+  margin-bottom: 1rem;
+}
+
+.featureLink {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #9c7bb2;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ─── Projects Gallery ──────────────────────────────────────────────────────
+
+.gallerySection {
+  background: #111111;
+  padding: 6rem 0;
+  color: #ffffff;
+}
+
+.galleryLabel {
+  color: #555555;
+}
+
+.galleryHeading {
+  color: #ffffff;
+}
+
+.galleryAccent {
+  color: #dfb0ff;
+}
+
+.projectCard {
+  border-radius: 14px;
+  padding: 1.5rem 1.5rem 1.25rem;
+  min-height: 185px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.projectCardNew {
+  border-radius: 14px;
+  padding: 1.5rem;
+  min-height: 185px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 2px dashed #333333;
+  text-decoration: none;
+  color: #555555;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: #9c7bb2;
+    color: #9c7bb2;
+  }
+}
+
+.wipBadge {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: 4px;
+  background: #f5c842;
+  color: #1a1a1a;
+}
+
+.doneBadge {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0e0;
+}
+
+.projectCardTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: rgba(0, 0, 0, 0.78);
+  margin-bottom: 0;
+}
