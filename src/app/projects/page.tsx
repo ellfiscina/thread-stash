@@ -1,3 +1,4 @@
+import PageHeader from '@/components/layout/page-header';
 import { fetchProjects } from '@/lib/data';
 
 import ProjectDetails from './project-details';
@@ -12,12 +13,18 @@ const ProjectList = async ({
   const id = (await searchParams).id;
   return (
     <>
-      <div className='container my-4'>
-        <ul className='list-group'>
-          {projects.map((project, index) => (
-            <ProjectListItem key={`thread-${index}`} project={project} />
-          ))}
-        </ul>
+      <PageHeader
+        title='Projects'
+        subtitle='Track your embroidery projects and the threads assigned to each one.'
+      />
+      <div className='page-content'>
+        <div className='container py-4'>
+          <ul className='list-group list-group-flush shadow-sm rounded'>
+            {projects.map((project, index) => (
+              <ProjectListItem key={`thread-${index}`} project={project} />
+            ))}
+          </ul>
+        </div>
       </div>
       {id && <ProjectDetails projectId={id.toString()} />}
     </>
