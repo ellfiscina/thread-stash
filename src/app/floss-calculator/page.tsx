@@ -1,14 +1,20 @@
+import PageHeader from '@/components/layout/page-header';
+
 import Calculator from './calculator';
 
 const FlossCalculator = () => {
   return (
-    <div className='container my-4'>
-      <h2>Floss use estimation</h2>
-      <div>
-        <p>Choose the dimensions for your pattern</p>
-        <Calculator />
+    <>
+      <PageHeader
+        title='Floss Use Calculator'
+        subtitle='Estimate how many skeins you need based on stitch count and fabric type.'
+      />
+      <div className='page-content'>
+        <div className='container py-4'>
+          <Calculator />
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

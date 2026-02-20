@@ -1,0 +1,111 @@
+@import '../styles/custom';
+
+// Hero section
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d1b40 50%, #1a1a2e 100%);
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+
+.heroEyebrow {
+  color: $primary;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.heroHeading {
+  color: #fff;
+  line-height: 1.15;
+}
+
+.heroSubtitle {
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 480px;
+}
+
+.btnPrimary {
+  background-color: $primary;
+  border-color: $primary;
+  color: #1a1a2e;
+  font-weight: 600;
+
+  &:hover,
+  &:focus {
+    background-color: $primary-light;
+    border-color: $primary-light;
+    color: #1a1a2e;
+  }
+}
+
+.btnOutline {
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  background: transparent;
+
+  &:hover,
+  &:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #fff;
+    color: #fff;
+  }
+}
+
+// Decorative floss swatch cluster
+.heroDecoration {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 120px);
+  gap: 12px;
+  transform: rotate(-8deg);
+}
+
+.swatch {
+  width: 56px;
+  height: 120px;
+  border-radius: 28px;
+  background-color: var(--swatch-color);
+  opacity: 0.85;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+// Features section
+.features {
+  background-color: #f8f5fc;
+}
+
+.featuresHeading {
+  color: #1a1a2e;
+}
+
+.featuresSubtitle {
+  color: #6c6c80;
+}
+
+.featureCard {
+  border: 1px solid #e8ddf2;
+  border-radius: 12px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(156, 123, 178, 0.18);
+  }
+}
+
+.featureIcon {
+  color: $primary-dark;
+}
+
+.featureLink {
+  color: $primary-dark;
+  text-decoration: none;
+
+  &:hover {
+    color: #7a5a90;
+    text-decoration: underline;
+  }
+}

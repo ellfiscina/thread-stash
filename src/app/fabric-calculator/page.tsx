@@ -1,14 +1,20 @@
+import PageHeader from '@/components/layout/page-header';
+
 import Calculator from './calculator';
 
 const FabricCalculator = () => {
   return (
-    <div className='container my-4'>
-      <h2>Fabric Dimensions Calculator</h2>
-      <div>
-        <p>Choose the dimensions for your pattern</p>
-        <Calculator />
+    <>
+      <PageHeader
+        title='Fabric Dimensions Calculator'
+        subtitle='Calculate the right fabric size for your pattern, including seam allowance.'
+      />
+      <div className='page-content'>
+        <div className='container py-4'>
+          <Calculator />
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

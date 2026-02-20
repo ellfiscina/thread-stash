@@ -1,0 +1,21 @@
+@import '../../styles/custom';
+
+.pageHeader {
+  background: linear-gradient(135deg, #1a1a2e 0%, #2d1b40 50%, #1a1a2e 100%);
+  border-bottom: 3px solid $primary;
+  color: #fff;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0;
+  color: #fff;
+}
+
+.subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}

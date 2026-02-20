@@ -26,8 +26,11 @@ const Nav = () => {
   ];
 
   return (
-    <nav className='navbar navbar-expand-md navbar-dark bg-dark justify-content-center'>
-      <ul className='navbar-nav nav-underline gap-3 flex-row'>
+    <nav className='navbar navbar-expand-md navbar-dark bg-dark px-4'>
+      <Link href='/' className='navbar-brand fw-semibold'>
+        Thread Stash
+      </Link>
+      <ul className='navbar-nav nav-underline gap-3 flex-row ms-auto'>
         {links.map((link) =>
           link.dropdown.length > 0 ? (
             <li key={link.name} className='nav-item dropdown'>
@@ -40,7 +43,7 @@ const Nav = () => {
               >
                 {link.name}
               </a>
-              <ul className='dropdown-menu'>
+              <ul className='dropdown-menu dropdown-menu-end'>
                 {link.dropdown.map((item, index) => (
                   <li key={`submenu-${index}`}>
                     <Link href={item.href} className='dropdown-item'>
