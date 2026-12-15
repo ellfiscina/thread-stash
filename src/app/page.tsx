@@ -11,8 +11,8 @@ export default function Home() {
           src='/next.svg'
           alt='Next.js logo'
           width={180}
-          height={38}
-          priority
+          height={37}
+          preload
         />
         <ol>
           <li>
@@ -33,7 +33,7 @@ export default function Home() {
               src='/vercel.svg'
               alt='Vercel logomark'
               width={20}
-              height={20}
+              height={17}
             />
             Deploy now
           </a>
