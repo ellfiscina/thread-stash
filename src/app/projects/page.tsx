@@ -8,8 +8,10 @@ const ProjectList = async ({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) => {
+  // Read searchParams first so the page renders per request and never
+  // queries the database at build time.
+  const { id } = await searchParams;
   const projects = await fetchProjects();
-  const id = (await searchParams).id;
   return (
     <>
       <div className='container my-4'>

@@ -12,6 +12,11 @@ const config: NextConfig = {
       },
     ],
   },
+  sassOptions: {
+    // Bootstrap 5.3 still uses @import and global Sass functions internally;
+    // hide deprecation warnings that come from dependencies, not our code.
+    quietDeps: true,
+  },
 };
 
 export default config;
