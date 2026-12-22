@@ -45,106 +45,106 @@ const Calculator = () => {
   };
 
   return (
-    <div className='card p-3'>
+    <div className='calc-card'>
       <form onSubmit={calculatePatternDimensions}>
         <h5>Pattern size</h5>
-        <div className='d-flex align-items-center justify-content-between my-4'>
+        <div className='d-flex align-items-center gap-2 mb-4 flex-wrap'>
           <input
             type='number'
-            className='form-control w-25'
+            className='form-control'
+            style={{ width: '100px' }}
             name='stitchesHeight'
             aria-label='stitches height'
             defaultValue='100'
             min={1}
           />
-          <span className='mx-2'>stitches high by</span>
+          <span className='text-muted small'>stitches high by</span>
           <input
             type='number'
-            className='form-control w-25'
+            className='form-control'
+            style={{ width: '100px' }}
             name='stitchesWidth'
             aria-label='stitches width'
             defaultValue='100'
             min={1}
           />
-          <span className='mx-2'>stitches wide</span>
+          <span className='text-muted small'>stitches wide</span>
         </div>
-        <hr />
-        <h5 className='mt-4 mb-3'>Fabric details</h5>
-        <div className='form-check mb-3'>
-          <input
-            className='form-check-input'
-            type='checkbox'
-            name='overTwo'
-            id='overTwo'
-            checked={isOverTwo}
-            onChange={(e) => setIsOverTwo(e.target.checked)}
-          />
-          <label className='form-check-label' htmlFor='overTwo'>
-            Linen over 2
-          </label>
-        </div>
-        <div className='row mb-3 align-items-center'>
-          <label htmlFor='fabricCount' className='col-sm-3 col-form-label'>
+
+        <h5 className='mt-2'>Fabric details</h5>
+        <div className='mb-3'>
+          <label htmlFor='fabricCount' className='form-label small fw-semibold'>
             Fabric count (threads per inch)
           </label>
-          <div className='col-sm-9'>
-            <select className='form-select' name='fabricCount' id='fabricCount'>
-              {fabricCounts.map((count) => {
-                const effective = isOverTwo ? count / 2 : count;
-                const label = isOverTwo
-                  ? `${count} count (→ ${effective})`
-                  : `${count} count`;
-                return (
-                  <option key={`${count}-count`} value={count}>
-                    {label}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
+          <select className='form-select' name='fabricCount' id='fabricCount'>
+            {fabricCounts.map((count) => {
+              const effective = isOverTwo ? count / 2 : count;
+              const label = isOverTwo
+                ? `${count} count (→ ${effective})`
+                : `${count} count`;
+              return (
+                <option key={`${count}-count`} value={count}>
+                  {label}
+                </option>
+              );
+            })}
+          </select>
         </div>
-        <div className='row mb-3 align-items-center'>
-          <label htmlFor='borderSize' className='col-sm-3 col-form-label'>
+
+        <div className='mb-3'>
+          <label htmlFor='borderSize' className='form-label small fw-semibold'>
             Extra fabric for border
           </label>
-          <div className='col-sm-9'>
-            <input
-              type='number'
-              className='form-control'
-              id='borderSize'
-              name='borderSize'
-              aria-label='border size'
-              defaultValue='2'
-              min={0}
-            />
-          </div>
-          <small className='form-text'>
-            Choose a size in the same unit as the final result (in or cm).
-          </small>
-        </div>
-        <div className='form-check mb-3'>
           <input
-            className='form-check-input'
-            type='checkbox'
-            name='isInches'
-            id='checkDefault'
+            type='number'
+            className='form-control'
+            id='borderSize'
+            name='borderSize'
+            aria-label='border size'
+            defaultValue='2'
+            min={0}
           />
-          <label className='form-check-label' htmlFor='checkDefault'>
-            Show result in inches
-          </label>
+          <div className='form-text'>In the same unit as the final result.</div>
         </div>
-        <div className='w-100 d-flex justify-content-center'>
-          <button type='submit' className='btn btn-primary'>
-            Calculate
-          </button>
+
+        <div className='d-flex gap-4 mb-4 flex-wrap'>
+          <div className='form-check'>
+            <input
+              className='form-check-input'
+              type='checkbox'
+              name='overTwo'
+              id='overTwo'
+              checked={isOverTwo}
+              onChange={(e) => setIsOverTwo(e.target.checked)}
+            />
+            <label className='form-check-label small' htmlFor='overTwo'>
+              Linen over 2
+            </label>
+          </div>
+          <div className='form-check'>
+            <input
+              className='form-check-input'
+              type='checkbox'
+              name='isInches'
+              id='checkDefault'
+            />
+            <label className='form-check-label small' htmlFor='checkDefault'>
+              Show result in inches
+            </label>
+          </div>
         </div>
+
+        <button type='submit' className='btn btn-primary rounded-pill px-4'>
+          Calculate
+        </button>
       </form>
+
       {patternHeight && patternWidth && (
-        <div className='card mt-3 p-4'>
-          <h6>Recommended fabric size</h6>
-          <span className='d-flex justify-content-center fw-bold fs-5'>
-            {patternHeight} × {patternWidth} {unit}
+        <div className='calc-result-box'>
+          <span className='calc-result-num'>
+            {patternHeight} × {patternWidth}
           </span>
+          <span className='calc-result-unit'>{unit}</span>
         </div>
       )}
     </div>

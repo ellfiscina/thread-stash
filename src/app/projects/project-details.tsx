@@ -7,13 +7,13 @@ const ProjectDetails = async ({ projectId }: { projectId: string }) => {
   const project = await getProject(projectId);
   return (
     <section
-      className={`bg-primary w-100 h-100 rounded-top-5 position-fixed z-3 shadow-lg ${styles.topOffset}`}
+      className={`panel-overlay w-100 h-100 rounded-top-5 position-fixed z-3 shadow-lg ${styles.topOffset}`}
     >
       <div className='d-flex w-100 justify-content-end px-3 pt-2'>
         <DismissButton />
       </div>
       <div className='container'>
-        <h3>{project.name}</h3>
+        <h3 className='mb-3'>{project.name}</h3>
         {project.threads.length > 0 && (
           <table className='table'>
             <thead>
