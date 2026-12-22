@@ -21,15 +21,11 @@ const ProjectSelector = ({ projectId }: { projectId: number }) => {
   return (
     <button
       type='button'
-      className='btn btn-outline-secondary'
+      className='btn btn-outline-primary btn-sm rounded-pill px-3'
       onClick={handleOpen}
       disabled={loading}
     >
-      {loading ? (
-        'Loading…'
-      ) : (
-        <FontAwesomeIcon icon={faEye} size='sm' className='text-muted' />
-      )}
+      {loading ? 'Loading…' : <FontAwesomeIcon icon={faEye} size='sm' />}
     </button>
   );
 };

@@ -43,3 +43,114 @@ a {
   background-color: $page-bg;
   min-height: calc(100vh - 108px);
 }
+
+// ── Bootstrap component overrides ──────────────────────────
+
+.card {
+  --bs-card-bg: #{$card-bg};
+  --bs-card-border-color: #{$line};
+}
+
+.list-group-item {
+  --bs-list-group-bg: #{$card-bg};
+  --bs-list-group-border-color: #{$line};
+}
+
+.form-control,
+.form-select {
+  background-color: $page-bg;
+  border-color: $line;
+  border-radius: 10px;
+
+  &:focus {
+    background-color: #fff;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba(90, 122, 91, 0.15);
+  }
+}
+
+.form-check-input:checked {
+  background-color: $primary;
+  border-color: $primary;
+}
+
+.form-text {
+  color: $soft;
+}
+
+// ── Calculator card ─────────────────────────────────────────
+
+.calc-card {
+  background: $card-bg;
+  border: 1px solid $line;
+  border-radius: 18px;
+  padding: 28px;
+  max-width: 560px;
+
+  h5 {
+    font-weight: 600;
+    color: $ink;
+    margin-bottom: 16px;
+  }
+}
+
+.calc-result-box {
+  background: $primary-light;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-top: 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.calc-result-num {
+  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: $primary-dark;
+}
+
+.calc-result-unit {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $primary-dark;
+}
+
+// ── Project detail panel ────────────────────────────────────
+
+.panel-overlay {
+  background: $card-bg;
+  border-top: 3px solid $primary;
+}
+
+// ── Status pills ────────────────────────────────────────────
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-planned {
+  background: $line;
+  color: $soft;
+}
+
+.status-wip {
+  background: $blush;
+  color: #a0404a;
+}
+
+.status-done {
+  background: $primary-light;
+  color: $primary-dark;
+}
+
+.status-scrapped {
+  background: #ece8e9;
+  color: $soft;
+}
