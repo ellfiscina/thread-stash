@@ -1,7 +1,5 @@
 'use client';
 
-import type { ReactNode } from 'react';
-
 import {
   faCalculator,
   faRulerCombined,
@@ -10,6 +8,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import styles from './page.module.scss';
 
@@ -58,9 +57,9 @@ const features: Feature[] = [
 
 const FeaturesSection = () => {
   return (
-    <section className={`${styles.features} py-5`}>
+    <section className={styles.features}>
       <div className='container'>
-        <h2 className={`${styles.featuresHeading} text-center fw-bold mb-2`}>
+        <h2 className={`${styles.featuresHeading} text-center mb-2`}>
           Everything you need
         </h2>
         <p className={`${styles.featuresSubtitle} text-center mb-5`}>
@@ -71,14 +70,21 @@ const FeaturesSection = () => {
             <div key={feature.title} className='col-sm-6 col-lg-3'>
               <div className={`${styles.featureCard} card h-100`}>
                 <div className='card-body d-flex flex-column p-4'>
-                  <div className={`${styles.featureIcon} mb-3`}>{feature.icon}</div>
-                  <h3 className='card-title h5 fw-semibold mb-2'>{feature.title}</h3>
-                  <p className='card-text text-muted small flex-grow-1'>
+                  <div className={`${styles.featureIcon} mb-3`}>
+                    {feature.icon}
+                  </div>
+                  <h3 className='card-title h5 fw-semibold mb-2'>
+                    {feature.title}
+                  </h3>
+                  <p
+                    className='card-text flex-grow-1'
+                    style={{ color: '#86737b', fontSize: '0.9rem' }}
+                  >
                     {feature.description}
                   </p>
                   <Link
                     href={feature.href}
-                    className={`${styles.featureLink} mt-3 fw-medium small`}
+                    className={`${styles.featureLink} mt-3 small`}
                   >
                     {feature.linkLabel} →
                   </Link>

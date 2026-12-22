@@ -1,19 +1,11 @@
 @use 'custom' as *;
 @use 'bootstrap/scss/bootstrap' with (
-  $primary: $primary
+  $primary: $primary,
+  $body-bg: $page-bg,
+  $border-radius: 12px,
+  $border-radius-lg: 14px,
+  $border-radius-sm: 8px,
 );
-
-:root {
-  --background: color: var(--white);
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
 html,
 body {
@@ -22,11 +14,18 @@ body {
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
 }
 
 * {
@@ -40,19 +39,7 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
-
-nav {
-  .nav-link.active {
-    color: $primary !important;
-  }
-}
-
 .page-content {
-  background-color: #f8f5fc;
-  min-height: calc(100vh - 56px);
+  background-color: $page-bg;
+  min-height: calc(100vh - 108px);
 }
