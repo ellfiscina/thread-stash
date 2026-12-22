@@ -13,7 +13,7 @@ This file provides guidance for AI assistants working in this repository. It cov
 - Calculate required fabric dimensions based on stitch counts
 - Estimate floss usage (in skeins) based on stitch count, strands, and fabric type
 
-The application is built with **Next.js 15 (App Router)**, **React 19**, **PostgreSQL**, and **Bootstrap 5**, deployed on Vercel.
+The application is built with **Next.js 16 (App Router)**, **React 19**, **PostgreSQL**, and **Bootstrap 5**, deployed on Vercel.
 
 ---
 
@@ -21,13 +21,13 @@ The application is built with **Next.js 15 (App Router)**, **React 19**, **Postg
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 15 (App Router) |
-| Language | TypeScript 5 (strict mode) |
+| Framework | Next.js 16 (App Router, Turbopack for dev and build) |
+| Language | TypeScript 6 (strict mode) |
 | UI Library | Bootstrap 5.3 + SCSS |
 | Icons | Font Awesome (React) |
-| Database | PostgreSQL via `postgres` npm package |
+| Database | PostgreSQL via `postgres` npm package (v4) |
 | Font | Roboto (Google Fonts via `next/font`) |
-| Linting | ESLint 9 (flat config) + TypeScript ESLint |
+| Linting | ESLint 9 (flat config) + `eslint-config-next` (includes TypeScript ESLint) |
 | Formatting | Prettier (integrated via eslint-plugin-prettier) |
 | Styling | Sass/SCSS |
 
@@ -69,7 +69,7 @@ thread-stash/
 │       ├── globals.scss            # Global styles, imports Bootstrap
 │       └── custom.scss             # Custom SCSS variables and theme overrides
 ├── public/                         # Static assets (SVGs)
-├── next.config.ts                  # Next.js config (Unsplash image domain)
+├── next.config.ts                  # Next.js config (Unsplash image domain, Sass options)
 ├── tsconfig.json                   # TypeScript config
 ├── eslint.config.mjs               # ESLint flat config
 ├── .prettierignore
@@ -83,7 +83,7 @@ thread-stash/
 
 ### Prerequisites
 
-- Node.js (check `.nvmrc` or package.json `engines` if present)
+- Node.js 20.9 or later (required by Next.js 16)
 - A PostgreSQL database (local or remote)
 
 ### Environment Variables
@@ -102,8 +102,12 @@ The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'requ
 npm run dev     # Start development server at http://localhost:3000
 npm run build   # Production build
 npm run start   # Start production server
-npm run lint    # Run ESLint (reports warnings/errors)
+npm run lint    # Run ESLint (`eslint .`; reports warnings/errors)
 ```
+
+`next build` no longer runs ESLint (Next.js 16 removed `next lint`), so run `npm run lint` separately. Type checking still runs during `next build`; `npx tsc --noEmit` checks types on its own.
+
+The `/threads` page is statically prerendered, so `npm run build` needs a reachable database (`POSTGRES_URL`). `/projects` is rendered per request.
 
 There is currently no test suite — no test framework is configured.
 
@@ -150,8 +154,8 @@ Add new domain types here. Use `interface`, not `type alias`, for consistency wi
 ### Styling
 
 - **Bootstrap 5** is the primary UI framework. Use Bootstrap utility classes and grid system (`container`, `row`, `col-sm-*`, etc.) whenever possible.
-- **Global styles** are in `src/styles/globals.scss`. It imports Bootstrap and defines base styles.
-- **Custom SCSS variables** (e.g., `$primary`, `$primary-dark`) are in `src/styles/custom.scss` and override Bootstrap defaults.
+- **Global styles** are in `src/styles/globals.scss`. It loads Bootstrap with `@use 'bootstrap/scss/bootstrap' with (...)` and defines base styles. Use `@use`, not the deprecated `@import`, in our own Sass. Bootstrap 5.3 still uses `@import` internally; `sassOptions.quietDeps` in `next.config.ts` hides those dependency warnings.
+- **Custom SCSS variables** (e.g., `$primary`, `$primary-dark`) are in `src/styles/custom.scss`. To override a Bootstrap default, pass the variable in the `with (...)` block of the Bootstrap `@use` in `globals.scss` (currently only `$primary`).
 - **CSS Modules** (`.module.scss`) are used for page-specific styles that shouldn't be global.
 - Do not use Tailwind, styled-components, or CSS-in-JS.
 

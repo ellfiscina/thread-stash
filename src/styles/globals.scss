@@ -1,5 +1,7 @@
-@import "custom.scss";
-@import "node_modules/bootstrap/scss/bootstrap";
+@use 'custom' as *;
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: $primary
+);
 
 :root {
   --background: color: var(--white);

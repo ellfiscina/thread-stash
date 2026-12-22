@@ -1,4 +1,4 @@
-@import '../../styles/custom';
+@use '../../styles/custom' as *;
 
 .pageHeader {
   background: linear-gradient(135deg, #1a1a2e 0%, #2d1b40 50%, #1a1a2e 100%);
