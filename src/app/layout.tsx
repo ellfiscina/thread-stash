@@ -2,16 +2,23 @@ import '@/styles/globals.scss';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
 import type { Metadata } from 'next';
-import { Roboto } from 'next/font/google';
+import { Fredoka, Nunito } from 'next/font/google';
 
 import Nav from '@/components/layout/nav';
 import BootstrapClient from '@/lib/bootstrap-client';
 
-const roboto = Roboto({
-  weight: ['300', '400', '500', '700'],
+const nunito = Nunito({
+  weight: ['400', '600', '700'],
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-roboto',
+  variable: '--font-nunito',
+});
+
+const fredoka = Fredoka({
+  weight: ['500', '600'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-fredoka',
 });
 
 export const metadata: Metadata = {
@@ -25,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' className={roboto.variable} data-scroll-behavior='smooth'>
+    <html lang='en' className={`${nunito.variable} ${fredoka.variable}`}>
       <body>
         <Nav />
         {children}

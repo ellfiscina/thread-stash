@@ -1,0 +1,85 @@
+@use '../../styles/custom' as *;
+
+.header {
+  background-color: $blush;
+  background-image: radial-gradient(circle, #ffc4c7 1.4px, transparent 1.6px);
+  background-size: 14px 14px;
+  padding: 20px 0 0;
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: $ink;
+  text-decoration: none;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.logoText {
+  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: $ink;
+  line-height: 1;
+}
+
+.addBtn {
+  background: $primary;
+  color: #fff;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  transition: background 0.15s;
+
+  &:hover {
+    background: $primary-dark;
+    color: #fff;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  list-style: none;
+  padding: 0;
+}
+
+.tab {
+  padding: 10px 22px;
+  border-radius: 14px 14px 0 0;
+  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: $ink;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.12s;
+
+  &:hover:not(.active) {
+    background: rgba(58, 46, 52, 0.07);
+    color: $ink;
+  }
+
+  &.active {
+    background: $page-bg;
+    color: $ink;
+  }
+}

@@ -1,0 +1,100 @@
+@use '../styles/custom' as *;
+
+.hero {
+  background: linear-gradient(to bottom, $blush 0%, $page-bg 100%);
+  padding: 56px 0 48px;
+}
+
+.heroEyebrow {
+  color: $primary;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.heroHeading {
+  color: $ink;
+  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.heroSubtitle {
+  color: $soft;
+  font-size: 1.05rem;
+}
+
+.btnPrimary {
+  background: $primary;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-weight: 700;
+  font-size: 1rem;
+
+  &:hover {
+    background: $primary-dark;
+    color: #fff;
+  }
+}
+
+.btnOutline {
+  background: transparent;
+  color: $ink;
+  border: 2px solid $line;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-weight: 700;
+  font-size: 1rem;
+
+  &:hover {
+    background: $primary-light;
+    border-color: $primary-light;
+    color: $ink;
+  }
+}
+
+.heroDecoration {
+  opacity: 0.9;
+}
+
+.features {
+  background: $page-bg;
+  padding: 56px 0;
+}
+
+.featuresHeading {
+  color: $ink;
+}
+
+.featuresSubtitle {
+  color: $soft;
+}
+
+.featureCard {
+  background: $card-bg;
+  border: 1px solid $line;
+  border-radius: 18px !important;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(90, 122, 91, 0.12);
+  }
+}
+
+.featureIcon {
+  color: $primary;
+}
+
+.featureLink {
+  color: $primary;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    color: $primary-dark;
+  }
+}
