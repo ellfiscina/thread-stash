@@ -1,33 +1,58 @@
-'use client';
-
 import { useState } from 'react';
 
-import CountField from '@/components/count-field';
 import { fabricSize } from '@/lib/calc';
 
 import styles from './calculators.module.scss';
+import Choice from './choice';
+import FabricSketch from './fabric-sketch';
 import NumberField from './number-field';
 
-const FabricCalculator = () => {
+interface FabricCalculatorProps {
+  count: number;
+  overTwo: boolean;
+}
+
+const FabricCalculator = ({ count, overTwo }: FabricCalculatorProps) => {
   const [width, setWidth] = useState('100');
   const [height, setHeight] = useState('100');
   const [border, setBorder] = useState('5');
-  const [count, setCount] = useState(14);
-  const [overTwo, setOverTwo] = useState(false);
-  const [inches, setInches] = useState(false);
+  const [unit, setUnit] = useState('cm');
 
-  const size = (stitches: string) =>
-    fabricSize(Number(stitches), count, Number(border) || 0, inches, overTwo);
   const ready = Number(width) > 0 && Number(height) > 0;
+  const extra = Math.max(0, Number(border) || 0);
+  const size = (stitches: string, edge: number) =>
+    fabricSize(Number(stitches), count, edge, unit === 'inches', overTwo);
+  const short = unit === 'inches' ? 'in' : 'cm';
 
   return (
-    <div className='panel'>
+    <section className='panel'>
       <h2>How much fabric to cut</h2>
-      <p className={styles.answer} aria-live='polite'>
-        {ready
-          ? `${size(width)} × ${size(height)} ${inches ? 'in' : 'cm'}`
-          : 'Enter the pattern size'}
-      </p>
+      <div className={styles.result}>
+        <div aria-live='polite' aria-atomic='true'>
+          {ready ? (
+            <>
+              <p className={styles.answer}>
+                {size(width, extra)} × {size(height, extra)} {short}
+              </p>
+              <p className={styles.detail}>
+                The design itself is{' '}
+                <span className='d-inline-block'>
+                  {size(width, 0)} × {size(height, 0)} {short}.
+                </span>
+              </p>
+            </>
+          ) : (
+            <p className={styles.answer}>Enter the pattern size</p>
+          )}
+        </div>
+        {ready && (
+          <FabricSketch
+            width={size(width, 0)}
+            height={size(height, 0)}
+            extra={extra}
+          />
+        )}
+      </div>
       <div className={styles.fields}>
         <NumberField
           id='wide'
@@ -41,35 +66,22 @@ const FabricCalculator = () => {
           value={height}
           onChange={setHeight}
         />
-        <CountField
-          id='fabric-count'
-          count={count}
-          overTwo={overTwo}
-          onCount={setCount}
-          onOverTwo={setOverTwo}
-        />
         <NumberField
           id='border'
           label='Extra on each side'
           value={border}
           min={0}
           onChange={setBorder}
-        >
-          <div className='form-check mt-2'>
-            <input
-              id='inches'
-              type='checkbox'
-              className='form-check-input'
-              checked={inches}
-              onChange={(event) => setInches(event.target.checked)}
-            />
-            <label htmlFor='inches' className='form-check-label'>
-              Use inches
-            </label>
-          </div>
-        </NumberField>
+        />
+        <Choice
+          name='unit'
+          label='Measure in'
+          options={['cm', 'inches']}
+          value={unit}
+          onChange={setUnit}
+        />
       </div>
-    </div>
+    </section>
   );
 };
 
