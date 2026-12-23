@@ -83,6 +83,23 @@ const chartFromSaved = async ({
   };
 };
 
+const missedPages = ({
+  alone,
+  pages,
+  charts,
+}: {
+  alone: boolean;
+  pages: number;
+  charts: number;
+}) => {
+  if (alone) {
+    return `Only the largest of ${charts} chart pages was read, because the pages don’t print their row and column numbers.`;
+  }
+  return pages < charts
+    ? `Part of the pattern is missing: ${pages} of ${charts} chart pages were read. The others don’t print enough row and column numbers to place them.`
+    : undefined;
+};
+
 const chartFromPdf = async (
   file: Blob,
   tell: (text: string) => void,
@@ -98,6 +115,7 @@ const chartFromPdf = async (
   }
   const pdf = found as unknown as Omit<Chart, 'kind' | 'colors'> & {
     alone: boolean;
+    pages: number;
     charts: number;
     colors: { n: number; mask: HTMLCanvasElement; code: string | null }[];
   };
@@ -117,9 +135,7 @@ const chartFromPdf = async (
       rgb: [255, 255, 255],
       lab: null,
     })),
-    note: pdf.alone
-      ? `Only the largest of ${pdf.charts} chart pages was read, because the pages don’t print their row and column numbers.`
-      : undefined,
+    note: missedPages(pdf),
   };
 };
 
