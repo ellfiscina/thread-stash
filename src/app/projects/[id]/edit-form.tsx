@@ -149,7 +149,7 @@ const EditForm = ({ id, name, threads, onDone }: EditFormProps) => {
           <h3 className='mt-4 mb-0'>Skeins needed</h3>
           <ul className='rows'>
             {rows.map((row) => (
-              <li key={row.id ?? row.code} className={styles.thread}>
+              <li key={row.id ?? `new-${row.code}`} className={styles.thread}>
                 {row.code && <Skein code={row.code} size='small' />}
                 <span className='flex-fill'>
                   {!row.code && <strong>{row.label} </strong>}

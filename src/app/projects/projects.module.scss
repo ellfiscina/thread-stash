@@ -26,6 +26,39 @@
   }
 }
 
+// Reads as a line under the project's name, with an arrow to change it
+.status {
+  width: auto;
+  // Lines the words up with the name, past the clear border
+  margin-left: -1px;
+  padding-left: 0;
+  border-color: transparent;
+  background-color: transparent;
+  // Bootstrap's arrow, in the same teal as the words
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%230f7173' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  color: $primary;
+  font-weight: 600;
+  background-position: right 8px center;
+  // Keeps the arrow beside short words, where the browser can
+  field-sizing: content;
+
+  option {
+    color: $ink;
+  }
+}
+
+// Centred on the first line of the name, however many lines it has
+.edit {
+  --name-line: calc(clamp(1.9rem, 6vw, 2.6rem) * 1.2);
+
+  flex: none;
+  height: 46px;
+  margin-block: calc((var(--name-line) - 46px) / 2);
+  padding: 0 14px;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
 .thread {
   display: flex;
   align-items: center;

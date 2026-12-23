@@ -35,14 +35,21 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           {thread.code && (
             <Skein code={thread.code} size='small' owned={!thread.short} />
           )}
-          <span>
+          <span className='flex-fill'>
             <strong>{thread.label}</strong> {thread.name}
-            <span className='soft d-block'>
-              {thread.short
-                ? `Buy ${skeins(thread.short)}${thread.amount ? `, you have ${thread.amount}` : ''}`
-                : `Needs ${skeins(thread.needed)}, you have ${thread.amount}`}
-            </span>
           </span>
+          {/* Left out for a single skein you have, which is most of them. */}
+          {(thread.short > 0 || thread.needed > 1) && (
+            <span className={thread.short ? 'warn-text fw-semibold' : 'soft'}>
+              <span aria-hidden='true'>
+                {thread.needed - thread.short}/{thread.needed}
+              </span>
+              <span className='visually-hidden'>
+                You have {thread.needed - thread.short} of{' '}
+                {skeins(thread.needed)}
+              </span>
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -53,9 +60,8 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       <AppLink href='/projects' className='soft'>
         ← Projects
       </AppLink>
-      <h1 className='mt-2'>{project.name}</h1>
-      <StatusPicker id={project.id} status={project.status} />
-      <div className='d-flex flex-wrap gap-2 mt-3'>
+      <div className='d-flex align-items-start mt-2'>
+        <h1 className='mb-0 text-break'>{project.name}</h1>
         <EditProject
           id={project.id}
           name={project.name}
@@ -67,15 +73,11 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
             needed,
           }))}
         />
-        <DeleteProject
-          id={project.id}
-          name={project.name}
-          count={threads.length}
-        />
       </div>
+      <StatusPicker id={project.id} status={project.status} />
       {!threads.length && (
         <p className='lead-note mt-4'>
-          No threads yet. Choose Edit project to type in their numbers, or{' '}
+          No threads yet. Choose the pencil to type in their numbers, or{' '}
           <AppLink href={`/simplify?project=${project.id}`}>
             open its pattern
           </AppLink>{' '}
@@ -84,9 +86,10 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       )}
       {buy.length > 0 && (
         <section className='mt-4'>
-          <div className='d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2'>
+          <div className='d-flex align-items-center gap-1 mb-1'>
             <h2 className='mb-0'>To buy ({buy.length})</h2>
             <CopyList
+              icon
               text={buy
                 .map((t) => `DMC ${t.label} ${t.name}: ${skeins(t.short)}`)
                 .join('\n')}
@@ -101,6 +104,13 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           {list(have)}
         </section>
       )}
+      <div className='mt-5'>
+        <DeleteProject
+          id={project.id}
+          name={project.name}
+          count={threads.length}
+        />
+      </div>
     </>
   );
 };
