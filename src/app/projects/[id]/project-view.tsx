@@ -60,7 +60,7 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       <AppLink href='/projects' className='soft'>
         ← Projects
       </AppLink>
-      <div className='d-flex align-items-start gap-1 mt-2'>
+      <div className='d-flex align-items-start mt-2'>
         <h1 className='mb-0 text-break'>{project.name}</h1>
         <EditProject
           id={project.id}

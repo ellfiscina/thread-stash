@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import Sheet from '@/components/sheet';
 
+import styles from '../projects.module.scss';
 import EditForm, { EditableThread } from './edit-form';
 
 interface EditProjectProps {
@@ -21,7 +22,7 @@ const EditProject = ({ id, name, threads }: EditProjectProps) => {
     <>
       <button
         type='button'
-        className='btn px-3 flex-shrink-0'
+        className={`btn ${styles.edit}`}
         aria-label='Edit project'
         title='Edit project'
         onClick={() => setOpen(true)}
