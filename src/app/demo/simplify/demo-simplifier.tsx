@@ -13,8 +13,6 @@ const DemoSimplifier = ({ project }: { project: number }) => {
       owned={ownedMouline(threads)}
       projects={projects.map(({ id, name }) => ({ id, name }))}
       projectId={projects.find(({ id }) => id === project)?.id}
-      unlocked
-      unlockable
     />
   );
 };

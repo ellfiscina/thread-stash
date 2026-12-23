@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import { Figtree, Gabarito } from 'next/font/google';
 
 import Nav from '@/components/layout/nav';
+import { hasPasscode, isUnlocked } from '@/lib/access';
 
 const body = Figtree({
   weight: ['400', '600'],
@@ -27,7 +28,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { viewportFit: 'cover' };
 
-export default function RootLayout({
+// The header's lock depends on the visitor's cookie, so no page can be built
+// ahead of time.
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -35,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang='en' className={`${body.variable} ${heading.variable}`}>
       <body>
-        <Nav />
+        <Nav unlocked={await isUnlocked()} hasPasscode={hasPasscode()} />
         <main className='container page'>{children}</main>
       </body>
     </html>

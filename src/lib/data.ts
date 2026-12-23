@@ -15,7 +15,7 @@ import {
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 // ── Reading. These check access themselves, so no page can show the data by
-// forgetting to. A page checks first too, to show the passcode form instead. ──
+// forgetting to. A page checks first too, to show the demo instead. ──
 
 async function requireUnlocked() {
   if (!(await isUnlocked())) throw new Error('The database is locked.');

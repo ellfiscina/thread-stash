@@ -16,8 +16,6 @@ interface ThreadsStepProps {
   chart: Chart;
   result: Simplified;
   owned: Record<string, number>;
-  // False for a visitor, who can't see what is in the stash
-  unlocked: boolean;
   swaps: Swaps;
   kept: Set<number>;
   onSwaps: (swaps: Swaps) => void;
@@ -41,7 +39,6 @@ const ThreadsStep = ({
   chart,
   result,
   owned,
-  unlocked,
   swaps,
   kept,
   onSwaps,
@@ -86,10 +83,7 @@ const ThreadsStep = ({
       <p className='lead-note'>
         The new pattern uses {list.length}{' '}
         {list.length === 1 ? 'colour' : 'colours'}.{' '}
-        {!unlocked &&
-          'Enter your passcode in step 3 to check them against your stash.'}
-        {unlocked &&
-          numbered.length > 0 &&
+        {numbered.length > 0 &&
           (missing.length
             ? `You own ${numbered.length - missing.length} of ${numbered.length}.`
             : 'You own them all.')}
@@ -180,7 +174,7 @@ const ThreadsStep = ({
                 <span className='soft d-block'>
                   {count[id].toLocaleString('en')} stitches
                   {code && owned[code] > 0 && ', in your stash'}
-                  {unlocked && need && !near.length && ', not in your stash'}
+                  {need && !near.length && ', not in your stash'}
                 </span>
                 {need && near.length > 0 && (
                   <select

@@ -1,4 +1,5 @@
-import Locked from '@/components/locked';
+import { redirect } from 'next/navigation';
+
 import { isUnlocked } from '@/lib/access';
 import { fetchThreads } from '@/lib/data';
 import { shadeCard } from '@/lib/families';
@@ -9,7 +10,7 @@ import StashBoard from './stash-board';
 export const dynamic = 'force-dynamic';
 
 const Threads = async () => {
-  if (!(await isUnlocked())) return <Locked title='Stash' />;
+  if (!(await isUnlocked())) redirect('/demo/threads');
 
   const threads = await fetchThreads();
 

@@ -1,6 +1,5 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
-import Locked from '@/components/locked';
 import { isUnlocked } from '@/lib/access';
 import { getProject } from '@/lib/data';
 
@@ -12,7 +11,7 @@ const isProjectId = (id: number) =>
 
 const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
   // Checked first, so a visitor can't tell which projects exist.
-  if (!(await isUnlocked())) return <Locked title='Project' />;
+  if (!(await isUnlocked())) redirect('/demo/projects');
 
   const id = Number((await params).id);
   const project = isProjectId(id) && (await getProject(id));

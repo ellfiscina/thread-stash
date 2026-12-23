@@ -4,7 +4,7 @@ import { isUnlocked } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
-// Visitors start on a page they can use, not on a locked one.
+// Visitors get the demo.
 export default async function Home() {
-  redirect((await isUnlocked()) ? '/threads' : '/simplify');
+  redirect((await isUnlocked()) ? '/threads' : '/demo/threads');
 }

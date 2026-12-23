@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 
 import { labelOf } from '@/lib/dmc';
@@ -52,19 +51,11 @@ interface SimplifierProps {
   projects: SaveTarget[];
   // The project this pattern was opened for
   projectId?: number;
-  unlocked: boolean;
-  unlockable: boolean;
 }
 
 const number = (n: number) => n.toLocaleString('en');
 
-const Simplifier = ({
-  owned,
-  projects,
-  projectId,
-  unlocked,
-  unlockable,
-}: SimplifierProps) => {
+const Simplifier = ({ owned, projects, projectId }: SimplifierProps) => {
   const [source, setSource] = useState<Chart | null>(null);
   const [fileId, setFileId] = useState(0);
   const [picture, setPicture] = useState<HTMLCanvasElement | null>(null);
@@ -210,17 +201,6 @@ const Simplifier = ({
           file is read on this device and never uploaded. It’s forgotten when
           you leave this page.
         </p>
-        {!unlocked && (
-          <div className='panel mt-4'>
-            <h2>See the rest of Thread Stash</h2>
-            <p className='soft'>
-              Browse a made-up stash and its projects, and try changing them.
-            </p>
-            <Link href='/demo' className='btn btn-quiet'>
-              Open the demo
-            </Link>
-          </div>
-        )}
       </>
     );
   }
@@ -399,7 +379,6 @@ const Simplifier = ({
           chart={chart}
           result={result}
           owned={owned}
-          unlocked={unlocked}
           swaps={swaps}
           kept={kept}
           onSwaps={setSwaps}
@@ -410,14 +389,12 @@ const Simplifier = ({
       <section className={styles.step}>
         <h2>3. Save your new pattern</h2>
         <SaveStep
-          key={`${fileId}-${unlocked}`}
+          key={fileId}
           chart={chart}
           result={result}
           swaps={swaps}
           projects={projects}
           projectId={projectId}
-          unlocked={unlocked}
-          unlockable={unlockable}
         />
       </section>
     </>
