@@ -5,7 +5,6 @@ import { useMemo, useOptimistic, useState, useTransition } from 'react';
 import { setMoulineAmounts, setThreadAmount } from '@/app/actions';
 import Sheet from '@/components/sheet';
 import Skein from '@/components/skein';
-import Unlock from '@/components/unlock';
 import { DMC, labelOf } from '@/lib/dmc';
 import { ThreadList } from '@/lib/types';
 
@@ -19,8 +18,6 @@ interface StashBoardProps {
   owned: Record<string, number>;
   others: { collection: string; items: ThreadList[] }[];
   families: { name: string; codes: string[] }[];
-  editable: boolean;
-  unlockable: boolean;
 }
 
 const options: { value: Show; label: string }[] = [
@@ -29,13 +26,7 @@ const options: { value: Show; label: string }[] = [
   { value: 'missing', label: 'Not mine' },
 ];
 
-const StashBoard = ({
-  owned,
-  others,
-  families,
-  editable,
-  unlockable,
-}: StashBoardProps) => {
+const StashBoard = ({ owned, others, families }: StashBoardProps) => {
   const [show, setShow] = useState<Show>(
     Object.keys(owned).length ? 'mine' : 'all',
   );
@@ -178,27 +169,25 @@ const StashBoard = ({
                       {thread.amount} {thread.amount === 1 ? 'skein' : 'skeins'}
                     </span>
                   </span>
-                  {editable && (
-                    <span className='d-flex gap-2'>
-                      <button
-                        type='button'
-                        className='btn btn-quiet'
-                        aria-label={`One fewer of ${thread.number}`}
-                        disabled={!thread.amount}
-                        onClick={() => saveOther(thread.id, thread.amount - 1)}
-                      >
-                        −
-                      </button>
-                      <button
-                        type='button'
-                        className='btn btn-quiet'
-                        aria-label={`One more of ${thread.number}`}
-                        onClick={() => saveOther(thread.id, thread.amount + 1)}
-                      >
-                        +
-                      </button>
-                    </span>
-                  )}
+                  <span className='d-flex gap-2'>
+                    <button
+                      type='button'
+                      className='btn btn-quiet'
+                      aria-label={`One fewer of ${thread.number}`}
+                      disabled={!thread.amount}
+                      onClick={() => saveOther(thread.id, thread.amount - 1)}
+                    >
+                      −
+                    </button>
+                    <button
+                      type='button'
+                      className='btn btn-quiet'
+                      aria-label={`One more of ${thread.number}`}
+                      onClick={() => saveOther(thread.id, thread.amount + 1)}
+                    >
+                      +
+                    </button>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -210,23 +199,16 @@ const StashBoard = ({
         title={open === 'import' ? 'Import your threads' : 'Thread'}
         onClose={() => setOpen(null)}
       >
-        {open === 'import' &&
-          (editable ? (
-            <ImportList count={count} onDone={() => setOpen(null)} />
-          ) : (
-            <Unlock ready={unlockable} what='import your threads' />
-          ))}
+        {open === 'import' && (
+          <ImportList count={count} onDone={() => setOpen(null)} />
+        )}
         {open && open !== 'import' && (
           <ThreadCard
             code={open}
             amounts={amounts}
             onPick={setOpen}
             onSave={save}
-          >
-            {!editable && (
-              <Unlock ready={unlockable} what='change your stash' />
-            )}
-          </ThreadCard>
+          />
         )}
       </Sheet>
     </>

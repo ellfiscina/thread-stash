@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect, RedirectType } from 'next/navigation';
 
-import { canEdit, unlock } from '@/lib/access';
+import { isUnlocked, unlock } from '@/lib/access';
 import {
   createProject,
   MAX_SKEINS,
@@ -25,7 +25,7 @@ import {
 
 const locked: ActionResult = {
   ok: false,
-  message: 'Unlock editing with your passcode first.',
+  message: 'This is locked. Reload the page and enter your passcode.',
 };
 const failed: ActionResult = {
   ok: false,
@@ -61,7 +61,7 @@ const cleanNeeds = (needs: ThreadNeed[]): ThreadNeed[] => {
   return Array.from(merged, ([code, skeins]) => ({ code, skeins }));
 };
 
-export async function unlockEditing(
+export async function unlockStash(
   _: ActionResult | null,
   form: FormData,
 ): Promise<ActionResult> {
@@ -77,7 +77,7 @@ export async function setThreadAmount(
   id: number,
   amount: number,
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   try {
     await saveThreadAmount(Number(id), cleanAmount(amount));
   } catch {
@@ -91,7 +91,7 @@ export async function setMoulineAmounts(
   amounts: Record<string, number>,
   mode: SaveMode,
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   if (!['set', 'add', 'replace'].includes(mode)) return failed;
   const clean: Record<string, number> = {};
   for (const [number, amount] of Object.entries(amounts).slice(0, 1000)) {
@@ -112,7 +112,7 @@ export async function addProject(
   name: string,
   needs: ThreadNeed[] = [],
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   const title = cleanName(name);
   if (!title) return nameless;
   try {
@@ -128,7 +128,7 @@ export async function addProjectThreads(
   id: number,
   needs: ThreadNeed[],
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   if (!isId(id)) return gone;
   try {
     if (!(await saveProjectThreads(id, cleanNeeds(needs)))) return gone;
@@ -143,7 +143,7 @@ export async function editProject(
   id: number,
   changes: ProjectChanges,
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   if (!isId(id)) return gone;
   const name = cleanName(changes.name);
   if (!name) return nameless;
@@ -170,7 +170,7 @@ export async function editProject(
 
 // Goes to the project list when it works, so it only returns a problem.
 export async function deleteProject(id: number): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   if (!isId(id)) return gone;
   try {
     await removeProject(id);
@@ -185,7 +185,7 @@ export async function setProjectStatus(
   id: number,
   status: string,
 ): Promise<ActionResult> {
-  if (!(await canEdit())) return locked;
+  if (!(await isUnlocked())) return locked;
   if (!(status in projectStatuses)) return failed;
   try {
     await saveProjectStatus(Number(id), status);
