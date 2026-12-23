@@ -50,7 +50,7 @@ const FabricCalculator = () => {
         />
         <NumberField
           id='border'
-          label={`Extra on each side (${inches ? 'in' : 'cm'})`}
+          label='Extra on each side'
           value={border}
           min={0}
           onChange={setBorder}
