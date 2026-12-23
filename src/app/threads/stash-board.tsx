@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useOptimistic, useState, useTransition } from 'react';
+import { useMemo, useOptimistic, useRef, useState, useTransition } from 'react';
 
 import Sheet from '@/components/sheet';
 import Skein from '@/components/skein';
@@ -26,11 +26,18 @@ const options: { value: Show; label: string }[] = [
   { value: 'missing', label: 'Not mine' },
 ];
 
+// "Mouliné Satin" is just "Satin" on its button, so the kinds fit on a phone.
+const shortName = (collection: string) =>
+  collection.replace(/^moulin\S*\s+/i, '');
+
 const StashBoard = ({ owned, others, families }: StashBoardProps) => {
   const { setMoulineAmounts, setThreadAmount } = useStashActions();
   const [show, setShow] = useState<Show>(
     Object.keys(owned).length ? 'mine' : 'all',
   );
+  // The collection on screen, or null for the regular stranded cotton
+  const [picked, setPicked] = useState<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -59,6 +66,34 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
         .filter((family) => family.codes.length),
     [families, amounts, show, text],
   );
+  const kind = others.some(({ collection }) => collection === picked)
+    ? picked
+    : null;
+  // A search looks through every kind, otherwise one kind shows at a time.
+  const shownOthers = text
+    ? others
+        .map(({ collection, items }) => ({
+          collection,
+          items: items.filter(({ number, name, amount }) => {
+            if (show === 'mine' && !amount) return false;
+            if (show === 'missing' && amount) return false;
+            return /^\d+$/.test(text)
+              ? number.replace(/^\D+/, '').startsWith(text)
+              : `${number} ${name ?? ''}`.toLowerCase().includes(text);
+          }),
+        }))
+        .filter(({ items }) => items.length)
+    : others.filter(({ collection }) => collection === kind);
+  const showRegular = Boolean(text) || kind === null;
+  const showKinds = !text && others.length > 0;
+
+  const pickKind = (next: string | null) => {
+    setPicked(next);
+    // Start at the top of the new list when the old one was scrolled.
+    const top = list.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) list.current?.scrollIntoView({ behavior: 'instant' });
+  };
+
   const count =
     Object.values(amounts).filter((n) => n > 0).length +
     others.flatMap(({ items }) => items).filter(({ amount }) => amount > 0)
@@ -98,7 +133,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
         </button>
       </div>
 
-      <div className={styles.filters}>
+      <div className={styles.search}>
         <input
           type='search'
           className='form-control'
@@ -110,55 +145,73 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
             setShow('all');
           }}
         />
-        <div className='d-flex gap-2' role='group' aria-label='Show'>
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type='button'
-              className='btn btn-quiet flex-fill'
-              aria-pressed={show === option.value}
-              onClick={() => setShow(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
       </div>
       <p className='warn-text' role='status'>
         {message}
       </p>
 
-      {!groups.length && (
-        <p className='lead-note'>
-          {text
-            ? 'No DMC colour matches that. Try a number, such as 3371.'
-            : 'Nothing here yet. Import your list, or show all colours and tap the ones you own.'}
-        </p>
+      {showKinds && (
+        <div className={styles.kinds} role='group' aria-label='Kind of thread'>
+          {[null, ...others.map(({ collection }) => collection)].map((name) => (
+            <button
+              key={name ?? ''}
+              type='button'
+              className={styles.kind}
+              aria-pressed={kind === name}
+              onClick={() => pickKind(name)}
+            >
+              {name === null ? 'Regular' : shortName(name)}
+            </button>
+          ))}
+        </div>
       )}
-      {groups.map((family) => (
-        <section key={family.name} className={styles.family}>
-          <h2>{family.name}</h2>
-          <div className={styles.card}>
-            {family.codes.map((code) => (
+      <div ref={list} className={showKinds ? styles.list : undefined}>
+        {showRegular && (
+          <div className={styles.show} role='group' aria-label='Show'>
+            {options.map((option) => (
               <button
-                key={code}
+                key={option.value}
                 type='button'
-                className={styles.pick}
-                onClick={() => setOpen(code)}
-                aria-label={`DMC ${labelOf(code)} ${DMC[code][1]}, ${amounts[code] ? `${amounts[code]} owned` : 'not owned'}`}
+                className='btn btn-quiet flex-fill'
+                aria-pressed={show === option.value}
+                onClick={() => setShow(option.value)}
               >
-                <Skein code={code} owned={amounts[code] > 0} />
-                {amounts[code] > 1 && (
-                  <span className={styles.count}>{amounts[code]}</span>
-                )}
+                {option.label}
               </button>
             ))}
           </div>
-        </section>
-      ))}
+        )}
+        {showRegular && !groups.length && !(text && shownOthers.length) && (
+          <p className='lead-note'>
+            {text
+              ? 'No DMC colour matches that. Try a number, such as 3371.'
+              : 'Nothing here yet. Import your list, or show all colours and tap the ones you own.'}
+          </p>
+        )}
+        {showRegular &&
+          groups.map((family) => (
+            <section key={family.name} className={styles.family}>
+              <h2>{family.name}</h2>
+              <div className={styles.card}>
+                {family.codes.map((code) => (
+                  <button
+                    key={code}
+                    type='button'
+                    className={styles.pick}
+                    onClick={() => setOpen(code)}
+                    aria-label={`DMC ${labelOf(code)} ${DMC[code][1]}, ${amounts[code] ? `${amounts[code]} owned` : 'not owned'}`}
+                  >
+                    <Skein code={code} owned={amounts[code] > 0} />
+                    {amounts[code] > 1 && (
+                      <span className={styles.count}>{amounts[code]}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
 
-      {!text &&
-        others.map(({ collection, items }) => (
+        {shownOthers.map(({ collection, items }) => (
           <section key={collection} className={styles.family}>
             <h2>{collection}</h2>
             <ul className='rows panel py-1'>
@@ -197,6 +250,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
             </ul>
           </section>
         ))}
+      </div>
 
       <Sheet
         open={open !== null}
