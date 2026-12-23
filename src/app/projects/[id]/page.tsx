@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import CopyList from '@/components/copy-list';
+import Locked from '@/components/locked';
 import Skein from '@/components/skein';
-import { canEdit, hasPasscode } from '@/lib/access';
+import { isUnlocked } from '@/lib/access';
 import { getProject } from '@/lib/data';
 import { codeOf, labelOf } from '@/lib/dmc';
-import { projectStatuses } from '@/lib/project-status';
 
 import styles from '../projects.module.scss';
 import DeleteProject from './delete-project';
@@ -16,6 +16,9 @@ import StatusPicker from './status-picker';
 const skeins = (n: number) => `${n} ${n === 1 ? 'skein' : 'skeins'}`;
 
 const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
+  // Checked first, so a visitor can't tell which projects exist.
+  if (!(await isUnlocked())) return <Locked title='Project' />;
+
   const id = Number((await params).id);
   const project = Number.isInteger(id) && id > 0 && (await getProject(id));
   if (!project) notFound();
@@ -33,9 +36,6 @@ const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
   });
   const buy = threads.filter((thread) => thread.short);
   const have = threads.filter((thread) => !thread.short);
-  const status = projectStatuses[project.status] ?? project.status;
-
-  const editable = await canEdit();
 
   const list = (items: typeof threads) => (
     <ul className='rows panel py-1'>
@@ -63,11 +63,7 @@ const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
         ← Projects
       </Link>
       <h1 className='mt-2'>{project.name}</h1>
-      {editable ? (
-        <StatusPicker id={project.id} status={project.status} />
-      ) : (
-        <p className='soft'>{status}</p>
-      )}
+      <StatusPicker id={project.id} status={project.status} />
       <div className='d-flex flex-wrap gap-2 mt-3'>
         <EditProject
           id={project.id}
@@ -79,16 +75,12 @@ const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
             name,
             needed,
           }))}
-          editable={editable}
-          unlockable={hasPasscode()}
         />
-        {editable && (
-          <DeleteProject
-            id={project.id}
-            name={project.name}
-            count={threads.length}
-          />
-        )}
+        <DeleteProject
+          id={project.id}
+          name={project.name}
+          count={threads.length}
+        />
       </div>
       {!threads.length && (
         <p className='lead-note mt-4'>

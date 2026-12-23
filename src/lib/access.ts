@@ -1,8 +1,9 @@
 import { createHash, timingSafeEqual } from 'crypto';
 import { cookies } from 'next/headers';
 
-// Anyone can open the site, so changes need a passcode. It is set in the
-// STASH_PASSCODE environment variable; without it nothing can be changed.
+// Anyone can open the site, so everything in the database needs a passcode, to
+// see it as well as to change it. It is set in the STASH_PASSCODE environment
+// variable; without it the database stays locked for everyone.
 const COOKIE = 'stash_key';
 
 const digest = (text: string) =>
@@ -13,7 +14,7 @@ const same = (a: string, b: string) =>
 
 export const hasPasscode = () => Boolean(process.env.STASH_PASSCODE);
 
-export async function canEdit() {
+export async function isUnlocked() {
   const passcode = process.env.STASH_PASSCODE;
   if (!passcode) return false;
   const key = (await cookies()).get(COOKIE)?.value;

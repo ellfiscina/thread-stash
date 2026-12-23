@@ -10,17 +10,9 @@ interface ThreadCardProps {
   amounts: Record<string, number>;
   onPick: (code: string) => void;
   onSave: (code: string, amount: number) => void;
-  // Shown instead of the amount controls while editing is locked
-  children?: React.ReactNode;
 }
 
-const ThreadCard = ({
-  code,
-  amounts,
-  onPick,
-  onSave,
-  children,
-}: ThreadCardProps) => {
+const ThreadCard = ({ code, amounts, onPick, onSave }: ThreadCardProps) => {
   const amount = amounts[code] ?? 0;
   const mine = Object.keys(amounts).filter((key) => amounts[key] > 0);
   const close = (
@@ -33,30 +25,28 @@ const ThreadCard = ({
       <h2 className='mt-3 mb-1'>
         {labelOf(code)} {DMC[code][1]}
       </h2>
-      {children || (
-        <div className={styles.stepper}>
-          <button
-            type='button'
-            className='btn btn-quiet'
-            aria-label='One skein fewer'
-            disabled={!amount}
-            onClick={() => onSave(code, amount - 1)}
-          >
-            −
-          </button>
-          <strong aria-live='polite'>
-            {amount} {amount === 1 ? 'skein' : 'skeins'}
-          </strong>
-          <button
-            type='button'
-            className='btn btn-quiet'
-            aria-label='One skein more'
-            onClick={() => onSave(code, amount + 1)}
-          >
-            +
-          </button>
-        </div>
-      )}
+      <div className={styles.stepper}>
+        <button
+          type='button'
+          className='btn btn-quiet'
+          aria-label='One skein fewer'
+          disabled={!amount}
+          onClick={() => onSave(code, amount - 1)}
+        >
+          −
+        </button>
+        <strong aria-live='polite'>
+          {amount} {amount === 1 ? 'skein' : 'skeins'}
+        </strong>
+        <button
+          type='button'
+          className='btn btn-quiet'
+          aria-label='One skein more'
+          onClick={() => onSave(code, amount + 1)}
+        >
+          +
+        </button>
+      </div>
       <h3 className='mt-4'>Close colours you own</h3>
       {close.length ? (
         <ul className='rows'>

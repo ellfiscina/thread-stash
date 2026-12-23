@@ -5,14 +5,8 @@ import { useState, useTransition } from 'react';
 
 import { addProject } from '@/app/actions';
 import Sheet from '@/components/sheet';
-import Unlock from '@/components/unlock';
 
-interface NewProjectProps {
-  editable: boolean;
-  unlockable: boolean;
-}
-
-const NewProject = ({ editable, unlockable }: NewProjectProps) => {
+const NewProject = () => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -35,28 +29,24 @@ const NewProject = ({ editable, unlockable }: NewProjectProps) => {
         New project
       </button>
       <Sheet open={open} title='New project' onClose={() => setOpen(false)}>
-        {editable ? (
-          <form action={save}>
-            <label htmlFor='name' className='form-label'>
-              What are you making?
-            </label>
-            <input
-              id='name'
-              name='name'
-              className='form-control'
-              maxLength={120}
-              required
-            />
-            <button className='btn btn-primary w-100 mt-3' disabled={saving}>
-              {saving ? 'Saving…' : 'Create project'}
-            </button>
-            <p className='warn-text mb-0 mt-2' role='status'>
-              {message}
-            </p>
-          </form>
-        ) : (
-          <Unlock ready={unlockable} what='add projects' />
-        )}
+        <form action={save}>
+          <label htmlFor='name' className='form-label'>
+            What are you making?
+          </label>
+          <input
+            id='name'
+            name='name'
+            className='form-control'
+            maxLength={120}
+            required
+          />
+          <button className='btn btn-primary w-100 mt-3' disabled={saving}>
+            {saving ? 'Saving…' : 'Create project'}
+          </button>
+          <p className='warn-text mb-0 mt-2' role='status'>
+            {message}
+          </p>
+        </form>
       </Sheet>
     </>
   );

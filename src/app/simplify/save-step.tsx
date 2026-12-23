@@ -21,7 +21,7 @@ interface SaveStepProps {
   swaps: Swaps;
   projects: SaveTarget[];
   projectId?: number;
-  editable: boolean;
+  unlocked: boolean;
   unlockable: boolean;
 }
 
@@ -31,7 +31,7 @@ const SaveStep = ({
   swaps,
   projects,
   projectId,
-  editable,
+  unlocked,
   unlockable,
 }: SaveStepProps) => {
   const [message, setMessage] = useState('');
@@ -111,7 +111,7 @@ const SaveStep = ({
               Saved.{' '}
               <Link href={`/projects/${saved.id}`}>Open {saved.name}</Link>
             </p>
-          ) : editable ? (
+          ) : unlocked ? (
             <form action={saveProject}>
               {projects.length > 0 && (
                 <>
