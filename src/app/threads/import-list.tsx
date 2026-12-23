@@ -6,6 +6,7 @@ import { setMoulineAmounts } from '@/app/actions';
 import { labelOf } from '@/lib/dmc';
 import { readListFile } from '@/lib/pattern/open-file';
 import { readStash } from '@/lib/pattern/stash';
+import { SaveMode } from '@/lib/types';
 
 interface Found {
   own: Record<string, number>;
@@ -45,13 +46,13 @@ const ImportList = ({ count, onDone }: ImportListProps) => {
     }
   };
 
-  const save = (replace: boolean) =>
+  const save = (mode: SaveMode) =>
     startSaving(async () => {
       const amounts: Record<string, number> = {};
       for (const [code, n] of Object.entries(found!.own)) {
         amounts[code] = Math.max(1, Math.round(n));
       }
-      const result = await setMoulineAmounts(amounts, replace);
+      const result = await setMoulineAmounts(amounts, mode);
       if (result.ok) onDone();
       else setMessage(result.message ?? '');
     });
@@ -80,7 +81,7 @@ const ImportList = ({ count, onDone }: ImportListProps) => {
             type='button'
             className='btn btn-primary'
             disabled={saving}
-            onClick={() => save(true)}
+            onClick={() => save('replace')}
           >
             {saving
               ? 'Saving…'
@@ -93,7 +94,7 @@ const ImportList = ({ count, onDone }: ImportListProps) => {
               type='button'
               className='btn btn-quiet'
               disabled={saving}
-              onClick={() => save(false)}
+              onClick={() => save('add')}
             >
               Add these to what I have
             </button>

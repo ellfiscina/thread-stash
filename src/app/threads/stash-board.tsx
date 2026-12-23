@@ -72,7 +72,7 @@ const StashBoard = ({
   const save = (code: string, amount: number) =>
     startSaving(async () => {
       setAmounts({ [code]: amount });
-      const result = await setMoulineAmounts({ [code]: amount });
+      const result = await setMoulineAmounts({ [code]: amount }, 'set');
       setMessage(result.message ?? '');
     });
 

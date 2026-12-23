@@ -5,13 +5,14 @@ import { revalidatePath } from 'next/cache';
 import { canEdit, unlock } from '@/lib/access';
 import {
   createProject,
+  MAX_SKEINS,
   saveMoulineAmounts,
   saveProjectStatus,
   saveThreadAmount,
 } from '@/lib/data';
 import { codeOf } from '@/lib/dmc';
 import { projectStatuses } from '@/lib/project-status';
-import { ActionResult, ThreadNeed } from '@/lib/types';
+import { ActionResult, SaveMode, ThreadNeed } from '@/lib/types';
 
 const locked: ActionResult = {
   ok: false,
@@ -23,7 +24,7 @@ const failed: ActionResult = {
 };
 
 const cleanAmount = (value: unknown) =>
-  Math.min(999, Math.max(0, Math.round(Number(value)) || 0));
+  Math.min(MAX_SKEINS, Math.max(0, Math.round(Number(value)) || 0));
 
 export async function unlockEditing(
   _: ActionResult | null,
@@ -53,17 +54,18 @@ export async function setThreadAmount(
 
 export async function setMoulineAmounts(
   amounts: Record<string, number>,
-  replace = false,
+  mode: SaveMode,
 ): Promise<ActionResult> {
   if (!(await canEdit())) return locked;
+  if (!['set', 'add', 'replace'].includes(mode)) return failed;
   const clean: Record<string, number> = {};
   for (const [number, amount] of Object.entries(amounts).slice(0, 1000)) {
     const code = codeOf(number);
     if (code) clean[code] = cleanAmount(amount);
   }
-  if (replace && !Object.keys(clean).length) return failed;
+  if (mode === 'replace' && !Object.keys(clean).length) return failed;
   try {
-    await saveMoulineAmounts(clean, replace);
+    await saveMoulineAmounts(clean, mode);
   } catch {
     return failed;
   }
