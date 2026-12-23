@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 
+import CountField from '@/components/count-field';
 import { fabricSize } from '@/lib/calc';
 
 import styles from './calculators.module.scss';
-import CountField from './count-field';
 import NumberField from './number-field';
 
 const FabricCalculator = () => {
