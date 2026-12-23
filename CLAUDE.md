@@ -9,7 +9,7 @@ This file provides guidance for AI assistants working in this repository. It cov
 **Thread Stash** is an embroidery floss and project management web application. It allows users to:
 
 - See every DMC colour, mark how many skeins they own, and import a list from another app
-- Manage embroidery projects and see which threads are still missing
+- Add, edit and delete embroidery projects, and see which threads are still missing
 - Simplify a cross stitch pattern (PDF or screenshot), or make one from a picture, using threads they own
 - Calculate required fabric dimensions based on stitch counts
 - Estimate floss usage (in skeins) based on stitch count, strands, and fabric type
@@ -44,7 +44,7 @@ src/
 │   ├── page.tsx              # Redirects to /threads
 │   ├── actions.ts            # Server actions: every change goes through here
 │   ├── threads/              # Stash: shade card, thread sheet, list import
-│   ├── projects/             # Project list, new project, [id] detail
+│   ├── projects/             # Project list, new project, [id] detail with edit and delete
 │   ├── simplify/             # Pattern simplifier (runs in the browser)
 │   └── calculators/          # Fabric and floss calculators
 ├── components/               # Nav, Sheet, Skein, Unlock, CopyList

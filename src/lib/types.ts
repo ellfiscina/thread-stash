@@ -47,6 +47,15 @@ export interface ThreadNeed {
 // listed, 'add' adds to them, 'replace' also sets every other thread to 0.
 export type SaveMode = 'set' | 'add' | 'replace';
 
+export interface ProjectChanges {
+  name: string;
+  // Skeins needed, for threads already on the project
+  changed: { id: number; skeins: number }[];
+  // Ids of threads to take off the project
+  removed: number[];
+  added: ThreadNeed[];
+}
+
 export interface ActionResult {
   ok: boolean;
   message?: string;

@@ -1,18 +1,27 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect, RedirectType } from 'next/navigation';
 
 import { canEdit, unlock } from '@/lib/access';
 import {
   createProject,
   MAX_SKEINS,
+  removeProject,
   saveMoulineAmounts,
+  saveProjectChanges,
   saveProjectStatus,
+  saveProjectThreads,
   saveThreadAmount,
 } from '@/lib/data';
 import { codeOf } from '@/lib/dmc';
 import { projectStatuses } from '@/lib/project-status';
-import { ActionResult, SaveMode, ThreadNeed } from '@/lib/types';
+import {
+  ActionResult,
+  ProjectChanges,
+  SaveMode,
+  ThreadNeed,
+} from '@/lib/types';
 
 const locked: ActionResult = {
   ok: false,
@@ -22,9 +31,35 @@ const failed: ActionResult = {
   ok: false,
   message: 'That didn’t save. Check your connection and try again.',
 };
+const gone: ActionResult = {
+  ok: false,
+  message: 'That project no longer exists.',
+};
+const nameless: ActionResult = {
+  ok: false,
+  message: 'Give the project a name.',
+};
 
 const cleanAmount = (value: unknown) =>
   Math.min(MAX_SKEINS, Math.max(0, Math.round(Number(value)) || 0));
+
+// A project needs at least one skein of each of its threads.
+const cleanNeed = (value: unknown) => Math.max(1, cleanAmount(value));
+
+const cleanName = (value: unknown) => String(value).trim().slice(0, 120);
+
+const isId = (value: unknown) => Number.isInteger(value) && Number(value) > 0;
+
+const cleanNeeds = (needs: ThreadNeed[]): ThreadNeed[] => {
+  const merged = new Map<string, number>();
+  for (const need of needs.slice(0, 500)) {
+    const code = codeOf(need.code);
+    if (code) {
+      merged.set(code, (merged.get(code) ?? 0) + cleanNeed(need.skeins));
+    }
+  }
+  return Array.from(merged, ([code, skeins]) => ({ code, skeins }));
+};
 
 export async function unlockEditing(
   _: ActionResult | null,
@@ -78,26 +113,72 @@ export async function addProject(
   needs: ThreadNeed[] = [],
 ): Promise<ActionResult> {
   if (!(await canEdit())) return locked;
-  const title = String(name).trim().slice(0, 120);
-  if (!title) return { ok: false, message: 'Give the project a name.' };
-  const merged = new Map<string, number>();
-  for (const need of needs.slice(0, 500)) {
-    const code = codeOf(need.code);
-    if (code) {
-      const skeins = Math.max(1, cleanAmount(need.skeins));
-      merged.set(code, (merged.get(code) ?? 0) + skeins);
-    }
-  }
+  const title = cleanName(name);
+  if (!title) return nameless;
   try {
-    const id = await createProject(
-      title,
-      Array.from(merged, ([code, skeins]) => ({ code, skeins })),
-    );
+    const id = await createProject(title, cleanNeeds(needs));
     revalidatePath('/', 'layout');
     return { ok: true, id };
   } catch {
     return failed;
   }
+}
+
+export async function addProjectThreads(
+  id: number,
+  needs: ThreadNeed[],
+): Promise<ActionResult> {
+  if (!(await canEdit())) return locked;
+  if (!isId(id)) return gone;
+  try {
+    if (!(await saveProjectThreads(id, cleanNeeds(needs)))) return gone;
+  } catch {
+    return failed;
+  }
+  revalidatePath('/', 'layout');
+  return { ok: true, id };
+}
+
+export async function editProject(
+  id: number,
+  changes: ProjectChanges,
+): Promise<ActionResult> {
+  if (!(await canEdit())) return locked;
+  if (!isId(id)) return gone;
+  const name = cleanName(changes.name);
+  if (!name) return nameless;
+  try {
+    const found = await saveProjectChanges(id, {
+      name,
+      changed: changes.changed
+        .slice(0, 1000)
+        .filter((thread) => isId(thread.id))
+        .map((thread) => ({
+          id: thread.id,
+          skeins: cleanNeed(thread.skeins),
+        })),
+      removed: changes.removed.slice(0, 1000).filter(isId),
+      added: cleanNeeds(changes.added),
+    });
+    if (!found) return gone;
+  } catch {
+    return failed;
+  }
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+// Goes to the project list when it works, so it only returns a problem.
+export async function deleteProject(id: number): Promise<ActionResult> {
+  if (!(await canEdit())) return locked;
+  if (!isId(id)) return gone;
+  try {
+    await removeProject(id);
+  } catch {
+    return failed;
+  }
+  revalidatePath('/', 'layout');
+  redirect('/projects', RedirectType.replace);
 }
 
 export async function setProjectStatus(
