@@ -60,9 +60,8 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       <AppLink href='/projects' className='soft'>
         ← Projects
       </AppLink>
-      <h1 className='mt-2'>{project.name}</h1>
-      <div className='d-flex flex-wrap align-items-center column-gap-3 row-gap-2'>
-        <StatusPicker id={project.id} status={project.status} />
+      <div className='d-flex align-items-start gap-1 mt-2'>
+        <h1 className='mb-0 text-break'>{project.name}</h1>
         <EditProject
           id={project.id}
           name={project.name}
@@ -75,9 +74,10 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           }))}
         />
       </div>
+      <StatusPicker id={project.id} status={project.status} />
       {!threads.length && (
         <p className='lead-note mt-4'>
-          No threads yet. Choose Edit to type in their numbers, or{' '}
+          No threads yet. Choose the pencil to type in their numbers, or{' '}
           <AppLink href={`/simplify?project=${project.id}`}>
             open its pattern
           </AppLink>{' '}

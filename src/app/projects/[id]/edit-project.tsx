@@ -1,5 +1,7 @@
 'use client';
 
+import { faPenToSquare } from '@fortawesome/free-regular-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 
 import Sheet from '@/components/sheet';
@@ -19,11 +21,12 @@ const EditProject = ({ id, name, threads }: EditProjectProps) => {
     <>
       <button
         type='button'
-        className='btn btn-quiet'
+        className='btn px-3 flex-shrink-0'
         aria-label='Edit project'
+        title='Edit project'
         onClick={() => setOpen(true)}
       >
-        Edit
+        <FontAwesomeIcon icon={faPenToSquare} />
       </button>
       <Sheet open={open} title='Edit project' onClose={() => setOpen(false)}>
         <EditForm

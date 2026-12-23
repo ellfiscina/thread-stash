@@ -26,6 +26,17 @@
   }
 }
 
+// Reads as a line under the project's name, with an arrow to change it
+.status {
+  width: auto;
+  padding-left: 0;
+  border-color: transparent;
+  background-color: transparent;
+  background-position: right 8px center;
+  // Keeps the arrow beside short words, where the browser can
+  field-sizing: content;
+}
+
 .thread {
   display: flex;
   align-items: center;
