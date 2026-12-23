@@ -2,10 +2,11 @@
 
 import { useOptimistic, useState, useTransition } from 'react';
 
-import { setProjectStatus } from '@/app/actions';
+import { useStashActions } from '@/components/stash-actions';
 import { projectStatuses } from '@/lib/project-status';
 
 const StatusPicker = ({ id, status }: { id: number; status: string }) => {
+  const { setProjectStatus } = useStashActions();
   const [message, setMessage] = useState('');
   const [current, setCurrent] = useOptimistic(status);
   const [, startSaving] = useTransition();

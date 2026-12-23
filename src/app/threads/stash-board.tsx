@@ -2,9 +2,9 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from 'react';
 
-import { setMoulineAmounts, setThreadAmount } from '@/app/actions';
 import Sheet from '@/components/sheet';
 import Skein from '@/components/skein';
+import { useStashActions } from '@/components/stash-actions';
 import { DMC, labelOf } from '@/lib/dmc';
 import { ThreadList } from '@/lib/types';
 
@@ -27,6 +27,7 @@ const options: { value: Show; label: string }[] = [
 ];
 
 const StashBoard = ({ owned, others, families }: StashBoardProps) => {
+  const { setMoulineAmounts, setThreadAmount } = useStashActions();
   const [show, setShow] = useState<Show>(
     Object.keys(owned).length ? 'mine' : 'all',
   );

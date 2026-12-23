@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from 'react';
 
-import { deleteProject } from '@/app/actions';
 import Sheet from '@/components/sheet';
+import { useStashActions } from '@/components/stash-actions';
 
 interface DeleteProjectProps {
   id: number;
@@ -12,6 +12,7 @@ interface DeleteProjectProps {
 }
 
 const DeleteProject = ({ id, name, count }: DeleteProjectProps) => {
+  const { deleteProject } = useStashActions();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [deleting, startDeleting] = useTransition();

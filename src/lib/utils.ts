@@ -1,7 +1,7 @@
 import { codeOf } from './dmc';
 import { ThreadList } from './types';
 
-const isMouline = (collection: string | null) =>
+export const isMouline = (collection: string | null) =>
   /^moulin/i.test(collection ?? '');
 
 // Skeins owned of each DMC stranded cotton colour.
