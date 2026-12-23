@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
-import { setMoulineAmounts } from '@/app/actions';
+import { useStashActions } from '@/components/stash-actions';
 import { labelOf } from '@/lib/dmc';
 import { readListFile } from '@/lib/pattern/open-file';
 import { readStash } from '@/lib/pattern/stash';
@@ -21,6 +21,7 @@ interface ImportListProps {
 }
 
 const ImportList = ({ count, onDone }: ImportListProps) => {
+  const { setMoulineAmounts } = useStashActions();
   const [found, setFound] = useState<Found | null>(null);
   const [text, setText] = useState('');
   const [message, setMessage] = useState('');

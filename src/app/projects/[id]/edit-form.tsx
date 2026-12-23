@@ -4,8 +4,8 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState, useTransition } from 'react';
 
-import { editProject } from '@/app/actions';
 import Skein from '@/components/skein';
+import { useStashActions } from '@/components/stash-actions';
 import { codeOf, DMC, labelOf } from '@/lib/dmc';
 
 import styles from '../projects.module.scss';
@@ -34,6 +34,7 @@ interface EditFormProps {
 }
 
 const EditForm = ({ id, name, threads, onDone }: EditFormProps) => {
+  const { editProject } = useStashActions();
   const [title, setTitle] = useState(name);
   const [rows, setRows] = useState<Row[]>(() =>
     threads.map(({ needed, ...thread }) => ({

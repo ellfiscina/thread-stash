@@ -1,6 +1,7 @@
 import postgres from 'postgres';
 
 import { isUnlocked } from './access';
+import { MAX_SKEINS } from './clean';
 import { codeOf, DMC, hexOf } from './dmc';
 import {
   ProjectChanges,
@@ -10,9 +11,6 @@ import {
   ThreadList,
   ThreadNeed,
 } from './types';
-
-// The most skeins one thread can have.
-export const MAX_SKEINS = 999;
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 

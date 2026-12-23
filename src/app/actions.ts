@@ -5,8 +5,15 @@ import { redirect, RedirectType } from 'next/navigation';
 
 import { isUnlocked, unlock } from '@/lib/access';
 import {
+  cleanAmount,
+  cleanChanges,
+  cleanMoulineAmounts,
+  cleanName,
+  cleanNeeds,
+  isId,
+} from '@/lib/clean';
+import {
   createProject,
-  MAX_SKEINS,
   removeProject,
   saveMoulineAmounts,
   saveProjectChanges,
@@ -14,7 +21,6 @@ import {
   saveProjectThreads,
   saveThreadAmount,
 } from '@/lib/data';
-import { codeOf } from '@/lib/dmc';
 import { projectStatuses } from '@/lib/project-status';
 import {
   ActionResult,
@@ -38,27 +44,6 @@ const gone: ActionResult = {
 const nameless: ActionResult = {
   ok: false,
   message: 'Give the project a name.',
-};
-
-const cleanAmount = (value: unknown) =>
-  Math.min(MAX_SKEINS, Math.max(0, Math.round(Number(value)) || 0));
-
-// A project needs at least one skein of each of its threads.
-const cleanNeed = (value: unknown) => Math.max(1, cleanAmount(value));
-
-const cleanName = (value: unknown) => String(value).trim().slice(0, 120);
-
-const isId = (value: unknown) => Number.isInteger(value) && Number(value) > 0;
-
-const cleanNeeds = (needs: ThreadNeed[]): ThreadNeed[] => {
-  const merged = new Map<string, number>();
-  for (const need of needs.slice(0, 500)) {
-    const code = codeOf(need.code);
-    if (code) {
-      merged.set(code, (merged.get(code) ?? 0) + cleanNeed(need.skeins));
-    }
-  }
-  return Array.from(merged, ([code, skeins]) => ({ code, skeins }));
 };
 
 export async function unlockStash(
@@ -93,11 +78,7 @@ export async function setMoulineAmounts(
 ): Promise<ActionResult> {
   if (!(await isUnlocked())) return locked;
   if (!['set', 'add', 'replace'].includes(mode)) return failed;
-  const clean: Record<string, number> = {};
-  for (const [number, amount] of Object.entries(amounts).slice(0, 1000)) {
-    const code = codeOf(number);
-    if (code) clean[code] = cleanAmount(amount);
-  }
+  const clean = cleanMoulineAmounts(amounts);
   if (mode === 'replace' && !Object.keys(clean).length) return failed;
   try {
     await saveMoulineAmounts(clean, mode);
@@ -145,21 +126,10 @@ export async function editProject(
 ): Promise<ActionResult> {
   if (!(await isUnlocked())) return locked;
   if (!isId(id)) return gone;
-  const name = cleanName(changes.name);
-  if (!name) return nameless;
+  const clean = cleanChanges(changes);
+  if (!clean.name) return nameless;
   try {
-    const found = await saveProjectChanges(id, {
-      name,
-      changed: changes.changed
-        .slice(0, 1000)
-        .filter((thread) => isId(thread.id))
-        .map((thread) => ({
-          id: thread.id,
-          skeins: cleanNeed(thread.skeins),
-        })),
-      removed: changes.removed.slice(0, 1000).filter(isId),
-      added: cleanNeeds(changes.added),
-    });
+    const found = await saveProjectChanges(id, clean);
     if (!found) return gone;
   } catch {
     return failed;
