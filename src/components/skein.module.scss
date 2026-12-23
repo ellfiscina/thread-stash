@@ -30,7 +30,9 @@
 }
 
 .pale {
-  background: color-mix(in srgb, var(--thread) 26%, $page-bg);
+  background:
+    linear-gradient(rgb(251 249 246 / 0.74) 0 100%),
+    var(--thread);
   box-shadow: inset 0 0 0 1px rgb(45 36 48 / 0.08);
 
   .band {
