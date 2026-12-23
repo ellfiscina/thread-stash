@@ -1,5 +1,5 @@
 // Reads a list of owned DMC threads, and finds stand-ins for missing ones.
-import { codeOf, DMC } from '@/lib/dmc';
+import { codeOf, collectionOf, DMC } from '@/lib/dmc';
 
 import { dE, lab } from './core';
 
@@ -38,19 +38,31 @@ const inCell = (t) => {
       s.match(/^(\d{1,5}|ecrut?|blanc|white|b5200)\b\s*[-–:.]?\s*\D*$/i);
   return m ? codeOf(m[1]) : null;
 };
+// "E168" (Light Effects) and "S367" (satin) say what they are; a bare number like 90 needs the word variegated beside it
+const specialIn = (t, rest = '') => {
+  const s = String(t)
+    .trim()
+    .toUpperCase()
+    .replace(/^DMC[\s-]*/, '');
+  if (!collectionOf(s)) return null;
+  if (/^[ES]/.test(s)) return s;
+  return /\bvariegated\b/i.test(rest) && !NOT_FLOSS.test(rest) ? s : null;
+};
+// own and special both hold skeins by number: stranded cotton in one, the other DMC ranges we can save in the other
 export function readStash(text) {
   const own = {},
-    R = { own, none: 0, other: 0, unknown: [] },
+    special = {},
+    R = { own, special, none: 0, other: 0, unknown: [] },
     L = text
       .replace(/^\uFEFF/, '')
       .split(/\r\n|\r|\n/)
       .filter((l) => l.trim() && !/^sep=/i.test(l));
-  const add = (k, q) => {
+  const add = (k, q, to = own) => {
     if (q != null && q <= 0) {
       R.none++;
       return;
     }
-    own[k] = (own[k] || 0) + (q || 0);
+    to[k] = (to[k] || 0) + (q || 0);
   };
   const D = ['\t', ';', ',']
     .map((d) => [d, L.filter((l) => splitRow(l, d).length > 1).length])
@@ -61,7 +73,7 @@ export function readStash(text) {
     let h = -1,
       ci = -1;
     for (let i = 0; i < Math.min(8, T.length) && ci < 0; i++) {
-      if (T[i].some((c) => inCell(c))) break;
+      if (T[i].length > 1 && T[i].some((c) => inCell(c))) break; // a title like "DMC 310" is no row
       ci = hit(
         T[i],
         /^(dmc|code|nr\.?|no\.?|#|number|nummer|kod|färgnummer|(colou?r|thread|floss|item|material|product) ?(code|number|no\.?|nr\.?|id))$/i,
@@ -71,7 +83,11 @@ export function readStash(text) {
     const body = T.slice(h + 1),
       wide = Math.max(...T.map((r) => r.length));
     const score = (c) =>
-      new Set(body.map((r) => r[c] && inCell(r[c])).filter(Boolean)).size;
+      new Set(
+        body
+          .map((r) => r[c] && (inCell(r[c]) || specialIn(r[c])))
+          .filter(Boolean),
+      ).size;
     if (ci < 0 || score(ci) < body.length * 0.2) {
       let b = 0;
       for (let c = 0; c < wide; c++) {
@@ -88,7 +104,7 @@ export function readStash(text) {
       const H = h >= 0 ? T[h] : [],
         qi = hit(
           H,
-          /^(qty|quantity|stock|in ?stock|amount|count|owned|have|skeins?|antal|lager|i lager|mängd)\b/i,
+          /^(qty|quantity|stock|in ?stock|amount|count|owned|have|skeins?|antal|kvantitet|lager|i lager|mängd)\b/i,
         ),
         bi = hit(
           H,
@@ -96,11 +112,14 @@ export function readStash(text) {
         );
       T.forEach((r, i) => {
         if (i <= h) return;
-        const k = inCell(r[ci] || '');
         if (!r[ci]) return;
+        const rest = r.filter((_, j) => j !== ci).join('\t'),
+          sp = specialIn(r[ci], rest),
+          k = sp || inCell(r[ci]);
+        if (!k && !/\d/.test(r[ci])) return; // page headers and footers
         if (
           (bi >= 0 && r[bi] && !/dmc/i.test(r[bi])) ||
-          NOT_FLOSS.test(r.filter((_, j) => j !== ci).join('\t'))
+          (!sp && NOT_FLOSS.test(rest))
         ) {
           R.other++;
           return;
@@ -120,7 +139,7 @@ export function readStash(text) {
                 ? null
                 : numOf(v);
         }
-        add(k, q);
+        add(k, q, sp ? special : own);
       });
       return R;
     }

@@ -141,6 +141,20 @@ export function words(G) {
   }
   return W;
 }
+// words as lines of text: a tab where a column starts, a space inside one
+export function textOf(W) {
+  let text = '',
+    last = null;
+  for (const w of W) {
+    if (last) {
+      if (Math.abs(w.y - last.y) > 2) text += '\n';
+      else text += w.x - last.r > w.s * 0.9 ? '\t' : ' ';
+    }
+    text += w.t;
+    last = w;
+  }
+  return text;
+}
 const mode = (a, q) => {
   const m = new Map();
   for (const v of a) {

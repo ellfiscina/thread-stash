@@ -15,7 +15,7 @@ export interface EditableThread {
   // Missing for a thread that isn't a DMC number
   code: string | null;
   label: string;
-  name: string;
+  name: string | null;
   needed: number;
 }
 

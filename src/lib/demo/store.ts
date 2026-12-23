@@ -1,5 +1,5 @@
 import { MAX_SKEINS } from '../clean';
-import { codeOf, DMC, hexOf } from '../dmc';
+import { codeOf, collectionOf, DMC, hexOf, SATIN } from '../dmc';
 import {
   Project,
   ProjectChanges,
@@ -45,6 +45,25 @@ const newThread = (
   amount,
   collection_id: 1,
   collection: 'Mouliné',
+});
+
+// A thread outside stranded cotton, such as E168, in its own collection.
+const newSpecial = (
+  threads: ThreadList[],
+  number: string,
+  amount: number,
+  collection: string,
+): ThreadList => ({
+  id: nextId(threads),
+  number,
+  name: null,
+  color: null,
+  is_discontinued: false,
+  amount,
+  collection_id:
+    threads.find((thread) => thread.collection === collection)?.collection_id ??
+    Math.max(0, ...threads.map((thread) => thread.collection_id)) + 1,
+  collection,
 });
 
 // ── Reading ──
@@ -95,18 +114,30 @@ export const withMoulineAmounts = (
   amounts: Record<string, number>,
   mode: SaveMode,
 ): DemoData => {
+  const listed = new Set(Object.keys(amounts).map(collectionOf));
   const threads = data.threads.map((thread) =>
-    mode === 'replace' && isMouline(thread.collection)
+    mode === 'replace' &&
+    (listed.has(thread.collection) ||
+      (isMouline(thread.collection) && thread.collection !== SATIN))
       ? { ...thread, amount: 0 }
       : { ...thread },
   );
   for (const [code, amount] of Object.entries(amounts)) {
-    const thread = findMouline(threads, code);
+    const collection = collectionOf(code);
+    const thread = collection
+      ? threads.find(
+          (item) => item.collection === collection && item.number === code,
+        )
+      : findMouline(threads, code);
     if (thread) {
       thread.amount =
         mode === 'add' ? Math.min(MAX_SKEINS, thread.amount + amount) : amount;
     } else if (amount > 0) {
-      threads.push(newThread(threads, code, amount));
+      threads.push(
+        collection
+          ? newSpecial(threads, code, amount, collection)
+          : newThread(threads, code, amount),
+      );
     }
   }
   return { ...data, threads };

@@ -1,4 +1,4 @@
-import { codeOf } from './dmc';
+import { codeOf, collectionOf } from './dmc';
 import { ProjectChanges, ThreadNeed } from './types';
 
 // The most skeins one thread can have.
@@ -29,7 +29,7 @@ export const cleanNeeds = (needs: ThreadNeed[]): ThreadNeed[] => {
 export const cleanMoulineAmounts = (amounts: Record<string, number>) => {
   const clean: Record<string, number> = {};
   for (const [number, amount] of Object.entries(amounts).slice(0, 1000)) {
-    const code = codeOf(number);
+    const code = codeOf(number) ?? (collectionOf(number) && number);
     if (code) clean[code] = cleanAmount(amount);
   }
   return clean;

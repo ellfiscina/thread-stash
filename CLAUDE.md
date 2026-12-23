@@ -282,7 +282,7 @@ Relationships:
 
 ## Things That Don't Exist (Yet)
 
-- No component or browser tests (`tests/` covers saving a stash and the lock on reading only)
+- No component or browser tests (`tests/` covers reading a list, saving a stash and the lock on reading only)
 - No CI/CD pipeline configuration
 - No user accounts (one shared passcode protects the database)
 - No API routes (reads use RSC, changes use server actions)

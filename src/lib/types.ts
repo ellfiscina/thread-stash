@@ -1,7 +1,7 @@
 export interface ProjectThread {
   id: number;
   number: string;
-  name: string;
+  name: string | null;
   // Skeins owned
   amount: number;
   // Skeins the project needs, when known
@@ -11,8 +11,9 @@ export interface ProjectThread {
 export interface Thread {
   id: number;
   number: string;
-  name: string;
-  color: string;
+  // Null for threads imported from outside the DMC stranded cotton table
+  name: string | null;
+  color: string | null;
   amount: number;
   is_discontinued: boolean;
 }

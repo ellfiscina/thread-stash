@@ -2,7 +2,7 @@ import postgres from 'postgres';
 
 import { isUnlocked } from './access';
 import { MAX_SKEINS } from './clean';
-import { codeOf, DMC, hexOf } from './dmc';
+import { codeOf, collectionOf, DMC, hexOf } from './dmc';
 import {
   ProjectChanges,
   ProjectDetails,
@@ -123,6 +123,46 @@ export async function saveThreadAmount(id: number, amount: number) {
   }
 }
 
+// Saves threads outside stranded cotton, such as E168, in their own
+// collections. 'replace' clears only the collections that are on the list, so
+// a list of stranded cotton leaves the others alone.
+async function saveSpecialAmounts(
+  tx: Tx,
+  amounts: [string, number][],
+  mode: SaveMode,
+) {
+  const names = [...new Set(amounts.map(([number]) => collectionOf(number)!))];
+  const ids = new Map<string, number>();
+  for (const name of names) {
+    let [collection] = await tx<{ id: number }[]>`
+      SELECT id FROM collection WHERE name = ${name}`;
+    if (!collection) {
+      [collection] = await tx<{ id: number }[]>`
+        INSERT INTO collection (name) VALUES (${name}) RETURNING id`;
+    }
+    ids.set(name, collection.id);
+    if (mode === 'replace') {
+      await tx`UPDATE thread SET amount = 0 WHERE collection_id = ${collection.id}`;
+    }
+  }
+  for (const [number, amount] of amounts) {
+    const collectionId = ids.get(collectionOf(number)!)!;
+    const { count } = await tx`
+      UPDATE thread
+      SET amount = ${
+        mode === 'add'
+          ? tx`LEAST(COALESCE(amount, 0) + ${amount}, ${MAX_SKEINS})`
+          : amount
+      }
+      WHERE collection_id = ${collectionId} AND upper(number) = ${number}`;
+    if (!count && amount > 0) {
+      await tx`
+        INSERT INTO thread (number, amount, collection_id, is_discontinued)
+        VALUES (${number}, ${amount}, ${collectionId}, false)`;
+    }
+  }
+}
+
 export async function saveMoulineAmounts(
   amounts: Record<string, number>,
   mode: SaveMode,
@@ -134,8 +174,9 @@ export async function saveMoulineAmounts(
       if (mode === 'replace') {
         await tx`UPDATE thread SET amount = 0 WHERE collection_id = ${collectionId}`;
       }
+      const listed = Object.entries(amounts);
       const added = [];
-      for (const [code, amount] of Object.entries(amounts)) {
+      for (const [code, amount] of listed.filter(([code]) => DMC[code])) {
         const id = ids.get(code);
         if (id && mode === 'add') {
           await tx`
@@ -149,6 +190,11 @@ export async function saveMoulineAmounts(
         }
       }
       if (added.length) await tx`INSERT INTO thread ${tx(added)}`;
+      await saveSpecialAmounts(
+        tx,
+        listed.filter(([code]) => !DMC[code]),
+        mode,
+      );
     });
   } catch (error) {
     console.error('Database Error:', error);

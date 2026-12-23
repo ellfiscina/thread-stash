@@ -41,6 +41,32 @@ test('importing adds, or replaces only the stranded cotton', () => {
   assert.deepEqual(data, sampleData());
 });
 
+test('importing puts other threads in their own collections', () => {
+  const amounts = (threads: ReturnType<typeof sampleData>['threads']) =>
+    threads
+      .filter(({ number }) => ['90', 'E168', 'S367'].includes(number))
+      .map(({ collection, number, amount }) => [collection, number, amount]);
+
+  const first = withMoulineAmounts(
+    sampleData(),
+    { 90: 1, E168: 2, S367: 1 },
+    'replace',
+  );
+  assert.deepEqual(amounts(first.threads), [
+    ['Variegated', '90', 1],
+    ['Light Effects', 'E168', 2],
+    ['Mouliné Satin', 'S367', 1],
+  ]);
+
+  // Only the collections on the list are cleared.
+  const second = withMoulineAmounts(first, { 310: 1, E321: 1 }, 'replace');
+  assert.deepEqual(amounts(second.threads), [
+    ['Variegated', '90', 1],
+    ['Light Effects', 'E168', 0],
+    ['Mouliné Satin', 'S367', 1],
+  ]);
+});
+
 test('a new project can be edited', () => {
   const { id, data } = withNewProject(sampleData(), 'Test', [
     { code: '310', skeins: 1 },
