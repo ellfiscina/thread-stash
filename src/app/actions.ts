@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { redirect, RedirectType } from 'next/navigation';
 
 import { isUnlocked, unlock } from '@/lib/access';
@@ -22,6 +23,7 @@ import {
   saveThreadAmount,
 } from '@/lib/data';
 import { projectStatuses } from '@/lib/project-status';
+import { forgetTries, mayTry } from '@/lib/tries';
 import {
   ActionResult,
   ProjectChanges,
@@ -48,10 +50,20 @@ const nameless: ActionResult = {
 };
 
 export async function unlockStash(form: FormData): Promise<ActionResult> {
+  // Vercel sets this header itself, so a visitor can't choose their address.
+  const address =
+    (await headers()).get('x-forwarded-for')?.split(',')[0].trim() ?? '';
+  if (!mayTry(address)) {
+    return {
+      ok: false,
+      message: 'Too many tries. Wait 15 minutes, then try again.',
+    };
+  }
   // Slow down guessing.
   await new Promise((resolve) => setTimeout(resolve, 600));
   const ok = await unlock(String(form.get('passcode') ?? ''));
   if (!ok) return { ok, message: 'That passcode isn’t right.' };
+  forgetTries(address);
   revalidatePath('/', 'layout');
   return { ok };
 }
