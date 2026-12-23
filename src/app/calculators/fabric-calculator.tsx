@@ -4,9 +4,9 @@ import { useState } from 'react';
 
 import { fabricSize } from '@/lib/calc';
 
+import styles from './calculators.module.scss';
 import CountField from './count-field';
 import NumberField from './number-field';
-import styles from './tools.module.scss';
 
 const FabricCalculator = () => {
   const [width, setWidth] = useState('100');

@@ -1,9 +1,9 @@
 import FabricCalculator from './fabric-calculator';
 import FlossCalculator from './floss-calculator';
 
-const Tools = () => (
+const Calculators = () => (
   <>
-    <h1 className='mb-1'>Tools</h1>
+    <h1 className='mb-1'>Calculators</h1>
     <p className='lead-note'>The answers update as you type.</p>
     <div className='row g-4'>
       <section className='col-lg-6'>
@@ -16,4 +16,4 @@ const Tools = () => (
   </>
 );
 
-export default Tools;
+export default Calculators;

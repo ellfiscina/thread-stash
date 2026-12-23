@@ -4,9 +4,9 @@ import { useState } from 'react';
 
 import { skeinsFor } from '@/lib/calc';
 
+import styles from './calculators.module.scss';
 import CountField from './count-field';
 import NumberField from './number-field';
-import styles from './tools.module.scss';
 
 const FlossCalculator = () => {
   const [stitches, setStitches] = useState('1000');

@@ -1,9 +1,9 @@
 'use client';
 
 import {
+  faCalculator,
   faLayerGroup,
   faPalette,
-  faRulerCombined,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -16,7 +16,7 @@ const tabs = [
   { name: 'Stash', href: '/threads', icon: faPalette },
   { name: 'Projects', href: '/projects', icon: faLayerGroup },
   { name: 'Simplify', href: '/simplify', icon: faWandMagicSparkles },
-  { name: 'Tools', href: '/tools', icon: faRulerCombined },
+  { name: 'Calculators', href: '/calculators', icon: faCalculator },
 ];
 
 const Nav = () => {

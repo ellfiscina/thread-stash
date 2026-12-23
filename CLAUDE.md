@@ -46,7 +46,7 @@ src/
 │   ├── threads/              # Stash: shade card, thread sheet, list import
 │   ├── projects/             # Project list, new project, [id] detail
 │   ├── simplify/             # Pattern simplifier (runs in the browser)
-│   └── tools/                # Fabric and floss calculators
+│   └── calculators/          # Fabric and floss calculators
 ├── components/               # Nav, Sheet, Skein, Unlock, CopyList
 ├── lib/
 │   ├── access.ts             # Passcode check for editing

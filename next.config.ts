@@ -8,8 +8,16 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
-      { source: '/fabric-calculator', destination: '/tools', permanent: true },
-      { source: '/floss-calculator', destination: '/tools', permanent: true },
+      {
+        source: '/fabric-calculator',
+        destination: '/calculators',
+        permanent: true,
+      },
+      {
+        source: '/floss-calculator',
+        destination: '/calculators',
+        permanent: true,
+      },
     ];
   },
   sassOptions: {
