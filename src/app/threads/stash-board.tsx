@@ -6,8 +6,10 @@ import Sheet from '@/components/sheet';
 import Skein from '@/components/skein';
 import { useStashActions } from '@/components/stash-actions';
 import { DMC, labelOf } from '@/lib/dmc';
+import { nameOf, paintOf } from '@/lib/special';
 import { ThreadList } from '@/lib/types';
 
+import CloseColours from './close-colours';
 import ImportList from './import-list';
 import styles from './stash.module.scss';
 import ThreadCard from './thread-card';
@@ -39,12 +41,22 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
   const [picked, setPicked] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
+  // 'import', a DMC number, or the id of a thread of another kind
+  const [open, setOpen] = useState<string | number | null>(null);
   const [message, setMessage] = useState('');
   const [, startSaving] = useTransition();
   const [amounts, setAmounts] = useOptimistic(
     owned,
     (now, change: Record<string, number>) => ({ ...now, ...change }),
+  );
+
+  const [otherAmounts, setOtherAmounts] = useOptimistic(
+    Object.fromEntries(
+      others.flatMap(({ items }) =>
+        items.map(({ id, amount }) => [id, amount ?? 0]),
+      ),
+    ) as Record<number, number>,
+    (now, change: Record<number, number>) => ({ ...now, ...change }),
   );
 
   const text = query.trim().toLowerCase();
@@ -70,21 +82,26 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
     ? picked
     : null;
   // A search looks through every kind, otherwise one kind shows at a time.
-  const shownOthers = text
-    ? others
-        .map(({ collection, items }) => ({
-          collection,
-          items: items.filter(({ number, name, amount }) => {
-            if (show === 'mine' && !amount) return false;
-            if (show === 'missing' && amount) return false;
-            return /^\d+$/.test(text)
-              ? number.replace(/^\D+/, '').startsWith(text)
-              : `${number} ${name ?? ''}`.toLowerCase().includes(text);
-          }),
-        }))
-        .filter(({ items }) => items.length)
-    : others.filter(({ collection }) => collection === kind);
+  const shownOthers = others
+    .filter(({ collection }) => text || collection === kind)
+    .map(({ collection, items }) => ({
+      collection,
+      items: items.filter((thread) => {
+        const mine = otherAmounts[thread.id] > 0;
+        if (show === 'mine' && !mine) return false;
+        if (show === 'missing' && mine) return false;
+        if (!text) return true;
+        return /^\d+$/.test(text)
+          ? thread.number.replace(/^\D+/, '').startsWith(text)
+          : `${thread.number} ${nameOf(thread)}`.toLowerCase().includes(text);
+      }),
+    }))
+    .filter(({ items }) => items.length);
   const showRegular = Boolean(text) || kind === null;
+  const nothing = !(showRegular && groups.length) && !shownOthers.length;
+  const other = others
+    .flatMap(({ items }) => items)
+    .find(({ id }) => id === open);
   const showKinds = !text && others.length > 0;
 
   const pickKind = (next: string | null) => {
@@ -96,8 +113,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
 
   const count =
     Object.values(amounts).filter((n) => n > 0).length +
-    others.flatMap(({ items }) => items).filter(({ amount }) => amount > 0)
-      .length;
+    Object.values(otherAmounts).filter((n) => n > 0).length;
 
   const save = (code: string, amount: number) =>
     startSaving(async () => {
@@ -108,6 +124,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
 
   const saveOther = (id: number, amount: number) =>
     startSaving(async () => {
+      setOtherAmounts({ [id]: amount });
       const result = await setThreadAmount(id, amount);
       setMessage(result.message ?? '');
     });
@@ -115,18 +132,12 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
   return (
     <>
       <div className={styles.head}>
-        <div>
-          <h1 className='mb-1'>
-            {count === 1 ? '1 colour' : `${count} colours`} in your stash
-          </h1>
-          <p className='lead-note mb-0'>
-            Tap a colour to change how many skeins you have, or to see close
-            ones you own.
-          </p>
-        </div>
+        <h1 className='mb-0'>
+          {count === 1 ? '1 colour' : `${count} colours`}
+        </h1>
         <button
           type='button'
-          className='btn btn-primary'
+          className={`btn ${count ? 'btn-quiet' : 'btn-primary'}`}
           onClick={() => setOpen('import')}
         >
           Import a list
@@ -145,6 +156,18 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
             setShow('all');
           }}
         />
+        <select
+          className='form-select'
+          aria-label='Show'
+          value={show}
+          onChange={(event) => setShow(event.target.value as Show)}
+        >
+          {options.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
       <p className='warn-text' role='status'>
         {message}
@@ -166,26 +189,13 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
         </div>
       )}
       <div ref={list} className={showKinds ? styles.list : undefined}>
-        {showRegular && (
-          <div className={styles.show} role='group' aria-label='Show'>
-            {options.map((option) => (
-              <button
-                key={option.value}
-                type='button'
-                className='btn btn-quiet flex-fill'
-                aria-pressed={show === option.value}
-                onClick={() => setShow(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {showRegular && !groups.length && !(text && shownOthers.length) && (
-          <p className='lead-note'>
+        {nothing && (
+          <p className='lead-note mt-4'>
             {text
-              ? 'No DMC colour matches that. Try a number, such as 3371.'
-              : 'Nothing here yet. Import your list, or show all colours and tap the ones you own.'}
+              ? 'No thread matches that. Try a number, such as 3371.'
+              : kind === null
+                ? 'Nothing here yet. Import your list, or show all colours and tap the ones you own.'
+                : 'Nothing to show here. Try all colours.'}
           </p>
         )}
         {showRegular &&
@@ -213,41 +223,32 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
 
         {shownOthers.map(({ collection, items }) => (
           <section key={collection} className={styles.family}>
-            <h2>{collection}</h2>
-            <ul className='rows panel py-1'>
-              {items.map((thread) => (
-                <li
-                  key={thread.id}
-                  className='d-flex align-items-center gap-3 flex-wrap'
-                >
-                  <span className='flex-fill'>
-                    <strong>{thread.number}</strong> {thread.name}
-                    <span className='soft d-block'>
-                      {thread.amount} {thread.amount === 1 ? 'skein' : 'skeins'}
-                    </span>
-                  </span>
-                  <span className='d-flex gap-2'>
-                    <button
-                      type='button'
-                      className='btn btn-quiet'
-                      aria-label={`One fewer of ${thread.number}`}
-                      disabled={!thread.amount}
-                      onClick={() => saveOther(thread.id, thread.amount - 1)}
-                    >
-                      −
-                    </button>
-                    <button
-                      type='button'
-                      className='btn btn-quiet'
-                      aria-label={`One more of ${thread.number}`}
-                      onClick={() => saveOther(thread.id, thread.amount + 1)}
-                    >
-                      +
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <h2 className={text ? undefined : 'visually-hidden'}>
+              {collection}
+            </h2>
+            <div className={styles.card}>
+              {items.map((thread) => {
+                const amount = otherAmounts[thread.id];
+                return (
+                  <button
+                    key={thread.id}
+                    type='button'
+                    className={styles.pick}
+                    onClick={() => setOpen(thread.id)}
+                    aria-label={`${collection} ${thread.number} ${nameOf(thread)}, ${amount ? `${amount} owned` : 'not owned'}`}
+                  >
+                    <Skein
+                      code={thread.number}
+                      paint={paintOf(thread)}
+                      owned={amount > 0}
+                    />
+                    {amount > 1 && (
+                      <span className={styles.count}>{amount}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </section>
         ))}
       </div>
@@ -260,13 +261,28 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
         {open === 'import' && (
           <ImportList count={count} onDone={() => setOpen(null)} />
         )}
-        {open && open !== 'import' && (
+        {typeof open === 'string' && open !== 'import' && (
           <ThreadCard
             code={open}
-            amounts={amounts}
-            onPick={setOpen}
-            onSave={save}
-          />
+            name={DMC[open][1]}
+            amount={amounts[open] ?? 0}
+            onSave={(amount) => save(open, amount)}
+          >
+            <CloseColours code={open} amounts={amounts} onPick={setOpen} />
+          </ThreadCard>
+        )}
+        {other && (
+          <ThreadCard
+            code={other.number}
+            name={nameOf(other)}
+            paint={paintOf(other)}
+            amount={otherAmounts[other.id]}
+            onSave={(amount) => saveOther(other.id, amount)}
+          >
+            <p className='soft mb-0 mt-3'>
+              The colour on screen is approximate.
+            </p>
+          </ThreadCard>
         )}
       </Sheet>
     </>

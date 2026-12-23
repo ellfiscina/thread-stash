@@ -3,14 +3,26 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
 }
 
 .search {
-  max-width: 440px;
-  margin: 20px 0 8px;
+  display: flex;
+  gap: 8px;
+  max-width: 480px;
+  margin: 16px 0 8px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  select {
+    flex: none;
+    width: auto;
+  }
 }
 
 // Stays at the top while the list scrolls, so every kind is one tap away.
@@ -51,8 +63,9 @@
 // At least a screen tall, so the kinds stay put when a short list follows a
 // long one.
 .list {
+  // Keeps the space above the first skeins when the page jumps here
+  display: flow-root;
   min-height: calc(100svh - 48px);
-  padding-top: 16px;
   scroll-margin-top: 48px;
 
   // Keeps what has keyboard focus clear of the bars at the top and bottom
@@ -61,14 +74,8 @@
   }
 }
 
-.show {
-  display: flex;
-  gap: 8px;
-  max-width: 440px;
-}
-
 .family {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .card {
