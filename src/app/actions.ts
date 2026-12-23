@@ -31,7 +31,8 @@ import {
 
 const locked: ActionResult = {
   ok: false,
-  message: 'This is locked. Reload the page and enter your passcode.',
+  message:
+    'This is locked. Reload the page, then press the lock at the top to enter your passcode.',
 };
 const failed: ActionResult = {
   ok: false,
@@ -46,10 +47,7 @@ const nameless: ActionResult = {
   message: 'Give the project a name.',
 };
 
-export async function unlockStash(
-  _: ActionResult | null,
-  form: FormData,
-): Promise<ActionResult> {
+export async function unlockStash(form: FormData): Promise<ActionResult> {
   // Slow down guessing.
   await new Promise((resolve) => setTimeout(resolve, 600));
   const ok = await unlock(String(form.get('passcode') ?? ''));

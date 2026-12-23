@@ -41,14 +41,14 @@ The application is built with **Next.js 16 (App Router)**, **React 19**, **Postg
 src/
 ├── app/
 │   ├── layout.tsx            # Root layout (Nav, fonts)
-│   ├── page.tsx              # Redirects to /threads
+│   ├── page.tsx              # Redirects to /threads, or to the demo when locked
 │   ├── actions.ts            # Server actions: every change goes through here
 │   ├── threads/              # Stash: shade card, thread sheet, list import
 │   ├── projects/             # Project list, new project, [id] detail with edit and delete
 │   ├── simplify/             # Pattern simplifier (runs in the browser)
 │   ├── calculators/          # Fabric and floss calculators
 │   └── demo/                 # Public copy of the pages above, with made-up data
-├── components/               # Nav, Sheet, Skein, Locked, Unlock, CopyList
+├── components/               # Nav, Sheet, Skein, Unlock (the lock in the header), CopyList
 ├── lib/
 │   ├── access.ts             # Passcode check for everything in the database
 │   ├── data.ts               # All database queries
@@ -82,7 +82,7 @@ STASH_PASSCODE=a-passcode-you-choose
 
 The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'require'`), so a remote connection is expected by default.
 
-`STASH_PASSCODE` unlocks everything that uses the database. Without it `/threads` and `/projects` stay locked for everyone. `/simplify`, `/calculators` and `/demo` are public.
+`STASH_PASSCODE` unlocks everything that uses the database. Without it the stash stays locked for everyone. While it is locked, `/threads`, `/projects` and `/simplify` redirect to their copies under `/demo`, and the header shows a lock icon that opens the passcode field. `/calculators` and `/demo` are public.
 
 ### Common Commands
 
@@ -131,13 +131,13 @@ export async function fetchThreads() {
 
 ### Private Data
 
-Anyone can open the site, but the database is private. Every function in `data.ts` that reads must call `requireUnlocked()` first. A page that reads must check `isUnlocked()` before it does, and show `<Locked>` or leave the data out (as `/simplify` does).
+Anyone can open the site, but the database is private. Every function in `data.ts` that reads must call `requireUnlocked()` first. A page that reads must check `isUnlocked()` before it does, and `redirect()` to its copy under `/demo` when it is locked. The root layout reads the passcode cookie for the header's lock, so every page is rendered per request.
 
 Every server action in `src/app/actions.ts` must call `isUnlocked()` before it writes, and must clean its input. Functions in `data.ts` that write are only called from there.
 
 ### Demo
 
-`/demo` shows the real screens with made-up data from `src/lib/demo/sample.ts`. It must never use the database. Changes live in React state (`demo-provider.tsx`) and reset on reload.
+`/demo` shows the real screens with made-up data from `src/lib/demo/sample.ts`. It must never use the database. Changes live in React state (`demo-provider.tsx`) and reset on reload. `demo-note.tsx` says on each page what is made up.
 
 - Screens shared with the demo get their changes from `useStashActions()`, never straight from `@/app/actions`. A new action also needs a demo version; the type check fails without one.
 - Links between main pages on those screens use `AppLink` or `useBase()`, so they stay inside the demo.

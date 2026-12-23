@@ -5,7 +5,6 @@ import { useState, useTransition } from 'react';
 import AppLink from '@/components/app-link';
 import CountField from '@/components/count-field';
 import { useStashActions } from '@/components/stash-actions';
-import Unlock from '@/components/unlock';
 import { skeinsFor } from '@/lib/calc';
 import { patternPdf } from '@/lib/pattern/export-pdf';
 import { Chart, Simplified, Swaps } from '@/lib/pattern/types';
@@ -21,8 +20,6 @@ interface SaveStepProps {
   swaps: Swaps;
   projects: SaveTarget[];
   projectId?: number;
-  unlocked: boolean;
-  unlockable: boolean;
 }
 
 const SaveStep = ({
@@ -31,8 +28,6 @@ const SaveStep = ({
   swaps,
   projects,
   projectId,
-  unlocked,
-  unlockable,
 }: SaveStepProps) => {
   const { addProject, addProjectThreads } = useStashActions();
   const [message, setMessage] = useState('');
@@ -114,7 +109,7 @@ const SaveStep = ({
                 Open {saved.name}
               </AppLink>
             </p>
-          ) : unlocked ? (
+          ) : (
             <form action={saveProject}>
               {projects.length > 0 && (
                 <>
@@ -189,8 +184,6 @@ const SaveStep = ({
                 {problem}
               </p>
             </form>
-          ) : (
-            <Unlock ready={unlockable} what='save projects' />
           )}
         </div>
       </div>
