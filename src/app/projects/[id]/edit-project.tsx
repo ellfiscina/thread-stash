@@ -20,9 +20,10 @@ const EditProject = ({ id, name, threads }: EditProjectProps) => {
       <button
         type='button'
         className='btn btn-quiet'
+        aria-label='Edit project'
         onClick={() => setOpen(true)}
       >
-        Edit project
+        Edit
       </button>
       <Sheet open={open} title='Edit project' onClose={() => setOpen(false)}>
         <EditForm

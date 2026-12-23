@@ -27,7 +27,7 @@ const DeleteProject = ({ id, name, count }: DeleteProjectProps) => {
     <>
       <button
         type='button'
-        className='btn btn-quiet warn-text'
+        className='btn btn-link warn-text px-0'
         onClick={() => {
           setMessage('');
           setOpen(true);

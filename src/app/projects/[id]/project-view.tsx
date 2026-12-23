@@ -12,6 +12,16 @@ import StatusPicker from './status-picker';
 
 const skeins = (n: number) => `${n} ${n === 1 ? 'skein' : 'skeins'}`;
 
+// Nothing for the usual single skein, so the amounts that matter stand out.
+const amountOf = (thread: { needed: number; amount: number; short: number }) =>
+  thread.short && thread.amount
+    ? `Buy ${thread.short} more, you have ${thread.amount}`
+    : thread.short > 1
+      ? `Buy ${skeins(thread.short)}`
+      : thread.needed > 1
+        ? `Needs ${skeins(thread.needed)}`
+        : '';
+
 const ProjectView = ({ project }: { project: ProjectDetails }) => {
   const all = project.threads.map((thread) => {
     const needed = Math.max(1, thread.needed ?? 1);
@@ -37,11 +47,9 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           )}
           <span>
             <strong>{thread.label}</strong> {thread.name}
-            <span className='soft d-block'>
-              {thread.short
-                ? `Buy ${skeins(thread.short)}${thread.amount ? `, you have ${thread.amount}` : ''}`
-                : `Needs ${skeins(thread.needed)}, you have ${thread.amount}`}
-            </span>
+            {amountOf(thread) && (
+              <span className='soft d-block'>{amountOf(thread)}</span>
+            )}
           </span>
         </li>
       ))}
@@ -54,8 +62,8 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
         ← Projects
       </AppLink>
       <h1 className='mt-2'>{project.name}</h1>
-      <StatusPicker id={project.id} status={project.status} />
-      <div className='d-flex flex-wrap gap-2 mt-3'>
+      <div className='d-flex flex-wrap align-items-center column-gap-3 row-gap-2'>
+        <StatusPicker id={project.id} status={project.status} />
         <EditProject
           id={project.id}
           name={project.name}
@@ -67,15 +75,10 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
             needed,
           }))}
         />
-        <DeleteProject
-          id={project.id}
-          name={project.name}
-          count={threads.length}
-        />
       </div>
       {!threads.length && (
         <p className='lead-note mt-4'>
-          No threads yet. Choose Edit project to type in their numbers, or{' '}
+          No threads yet. Choose Edit to type in their numbers, or{' '}
           <AppLink href={`/simplify?project=${project.id}`}>
             open its pattern
           </AppLink>{' '}
@@ -92,6 +95,13 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
                 .join('\n')}
             />
           </div>
+          {!buy.every(amountOf) && (
+            <p className='soft mb-2'>
+              {buy.some(amountOf)
+                ? 'One skein each, unless it says otherwise.'
+                : 'One skein each.'}
+            </p>
+          )}
           {list(buy)}
         </section>
       )}
@@ -101,6 +111,13 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           {list(have)}
         </section>
       )}
+      <div className='mt-5'>
+        <DeleteProject
+          id={project.id}
+          name={project.name}
+          count={threads.length}
+        />
+      </div>
     </>
   );
 };

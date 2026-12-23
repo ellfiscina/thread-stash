@@ -20,20 +20,28 @@ const StatusPicker = ({ id, status }: { id: number; status: string }) => {
 
   return (
     <>
-      <div className='d-flex flex-wrap gap-2' role='group' aria-label='Status'>
-        {Object.entries(projectStatuses).map(([value, label]) => (
-          <button
-            key={value}
-            type='button'
-            className='btn btn-quiet'
-            aria-pressed={current === value}
-            onClick={() => pick(value)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className='d-flex align-items-center gap-2'>
+        <label htmlFor='status' className='fw-semibold'>
+          Status
+        </label>
+        <select
+          id='status'
+          className='form-select w-auto'
+          value={current}
+          onChange={(event) => pick(event.target.value)}
+        >
+          {/* An old status that isn't one of ours still shows as it is. */}
+          {!(status in projectStatuses) && (
+            <option value={status}>Other</option>
+          )}
+          {Object.entries(projectStatuses).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
-      <p className='warn-text mb-0' role='status'>
+      <p className='warn-text mb-0 w-100 order-last' role='status'>
         {message}
       </p>
     </>
