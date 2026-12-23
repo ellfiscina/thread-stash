@@ -82,7 +82,7 @@ STASH_PASSCODE=a-passcode-you-choose
 
 The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'require'`), so a remote connection is expected by default.
 
-`STASH_PASSCODE` unlocks everything that uses the database. Without it the stash stays locked for everyone. While it is locked, `/threads`, `/projects` and `/simplify` redirect to their copies under `/demo`, and the header shows a lock icon that opens the passcode field. `/calculators` and `/demo` are public.
+`STASH_PASSCODE` unlocks everything that uses the database. Without it the stash stays locked for everyone. While it is locked, `/threads`, `/projects` and `/simplify` redirect to their copies under `/demo`, and the header shows a lock icon that opens the passcode field. `/calculators` and `/demo` are public. An address gets 10 passcode tries in 15 minutes (`src/lib/tries.ts`), counted in the server's memory, so use a long passcode.
 
 ### Common Commands
 
