@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 
 import { labelOf } from '@/lib/dmc';
@@ -209,6 +210,17 @@ const Simplifier = ({
           file is read on this device and never uploaded. It’s forgotten when
           you leave this page.
         </p>
+        {!unlocked && (
+          <div className='panel mt-4'>
+            <h2>See the rest of Thread Stash</h2>
+            <p className='soft'>
+              Browse a made-up stash and its projects, and try changing them.
+            </p>
+            <Link href='/demo' className='btn btn-quiet'>
+              Open the demo
+            </Link>
+          </div>
+        )}
       </>
     );
   }

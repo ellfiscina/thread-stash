@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState, useTransition } from 'react';
 
-import { addProject, addProjectThreads } from '@/app/actions';
+import AppLink from '@/components/app-link';
 import CountField from '@/components/count-field';
+import { useStashActions } from '@/components/stash-actions';
 import Unlock from '@/components/unlock';
 import { skeinsFor } from '@/lib/calc';
 import { patternPdf } from '@/lib/pattern/export-pdf';
@@ -34,6 +34,7 @@ const SaveStep = ({
   unlocked,
   unlockable,
 }: SaveStepProps) => {
+  const { addProject, addProjectThreads } = useStashActions();
   const [message, setMessage] = useState('');
   const [name, setName] = useState('');
   const [count, setCount] = useState(14);
@@ -109,7 +110,9 @@ const SaveStep = ({
           {saved ? (
             <p className='mb-0' role='status'>
               Saved.{' '}
-              <Link href={`/projects/${saved.id}`}>Open {saved.name}</Link>
+              <AppLink href={`/projects/${saved.id}`}>
+                Open {saved.name}
+              </AppLink>
             </p>
           ) : unlocked ? (
             <form action={saveProject}>

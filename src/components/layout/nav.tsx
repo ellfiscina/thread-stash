@@ -10,6 +10,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useBase } from '@/lib/use-base';
+
 import styles from './nav.module.scss';
 
 const tabs = [
@@ -21,11 +23,13 @@ const tabs = [
 
 const Nav = () => {
   const pathname = usePathname();
+  // Inside the demo, the tabs stay in the demo.
+  const base = useBase();
 
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        <Link href='/threads' className={styles.logo}>
+        <Link href={`${base}/threads`} className={styles.logo}>
           Thread Stash
         </Link>
         <nav aria-label='Main navigation' className={styles.nav}>
@@ -33,10 +37,12 @@ const Nav = () => {
             {tabs.map((tab) => (
               <li key={tab.href}>
                 <Link
-                  href={tab.href}
+                  href={`${base}${tab.href}`}
                   className={styles.tab}
                   aria-current={
-                    pathname.startsWith(tab.href) ? 'page' : undefined
+                    pathname.startsWith(`${base}${tab.href}`)
+                      ? 'page'
+                      : undefined
                   }
                 >
                   <FontAwesomeIcon icon={tab.icon} />

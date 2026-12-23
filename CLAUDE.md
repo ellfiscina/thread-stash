@@ -46,11 +46,14 @@ src/
 │   ├── threads/              # Stash: shade card, thread sheet, list import
 │   ├── projects/             # Project list, new project, [id] detail with edit and delete
 │   ├── simplify/             # Pattern simplifier (runs in the browser)
-│   └── calculators/          # Fabric and floss calculators
+│   ├── calculators/          # Fabric and floss calculators
+│   └── demo/                 # Public copy of the pages above, with made-up data
 ├── components/               # Nav, Sheet, Skein, Locked, Unlock, CopyList
 ├── lib/
 │   ├── access.ts             # Passcode check for everything in the database
 │   ├── data.ts               # All database queries
+│   ├── clean.ts              # Cleans what people typed, for the actions and the demo
+│   ├── demo/                 # The demo's sample data and its stand-in for data.ts
 │   ├── types.ts              # Domain interfaces
 │   ├── dmc.ts, dmc-colors.json  # DMC numbers, names, approximate colours
 │   ├── families.ts           # Shade card grouping
@@ -79,7 +82,7 @@ STASH_PASSCODE=a-passcode-you-choose
 
 The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'require'`), so a remote connection is expected by default.
 
-`STASH_PASSCODE` unlocks everything that uses the database. Without it `/threads` and `/projects` stay locked for everyone. `/simplify` and `/calculators` are public.
+`STASH_PASSCODE` unlocks everything that uses the database. Without it `/threads` and `/projects` stay locked for everyone. `/simplify`, `/calculators` and `/demo` are public.
 
 ### Common Commands
 
@@ -131,6 +134,13 @@ export async function fetchThreads() {
 Anyone can open the site, but the database is private. Every function in `data.ts` that reads must call `requireUnlocked()` first. A page that reads must check `isUnlocked()` before it does, and show `<Locked>` or leave the data out (as `/simplify` does).
 
 Every server action in `src/app/actions.ts` must call `isUnlocked()` before it writes, and must clean its input. Functions in `data.ts` that write are only called from there.
+
+### Demo
+
+`/demo` shows the real screens with made-up data from `src/lib/demo/sample.ts`. It must never use the database. Changes live in React state (`demo-provider.tsx`) and reset on reload.
+
+- Screens shared with the demo get their changes from `useStashActions()`, never straight from `@/app/actions`. A new action also needs a demo version; the type check fails without one.
+- Links between main pages on those screens use `AppLink` or `useBase()`, so they stay inside the demo.
 
 ### Patterns Stay on the Device
 
