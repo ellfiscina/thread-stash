@@ -1,30 +1,31 @@
 import '@/styles/globals.scss';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 
-import type { Metadata } from 'next';
-import { Fredoka, Nunito } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Figtree, Gabarito } from 'next/font/google';
 
 import Nav from '@/components/layout/nav';
-import BootstrapClient from '@/lib/bootstrap-client';
 
-const nunito = Nunito({
-  weight: ['400', '600', '700'],
+const body = Figtree({
+  weight: ['400', '600'],
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-nunito',
+  variable: '--font-body',
 });
 
-const fredoka = Fredoka({
-  weight: ['500', '600'],
+const heading = Gabarito({
+  weight: ['600'],
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-fredoka',
+  variable: '--font-heading',
 });
 
 export const metadata: Metadata = {
   title: 'Thread Stash',
-  description: 'Control your stash of embroidery floss',
+  description: 'Your embroidery floss, projects and patterns in one place',
 };
+
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 export default function RootLayout({
   children,
@@ -32,11 +33,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' className={`${nunito.variable} ${fredoka.variable}`}>
+    <html lang='en' className={`${body.variable} ${heading.variable}`}>
       <body>
         <Nav />
-        {children}
-        <BootstrapClient />
+        <main className='container page'>{children}</main>
       </body>
     </html>
   );

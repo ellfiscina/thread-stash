@@ -1,6 +1,12 @@
 import postgres from 'postgres';
 
-import { Project, ProjectDetails, ThreadList } from './types';
+import { codeOf, DMC, hexOf } from './dmc';
+import {
+  ProjectDetails,
+  ProjectSummary,
+  ThreadList,
+  ThreadNeed,
+} from './types';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -19,24 +25,33 @@ export async function fetchThreads() {
 
 export async function fetchProjects() {
   try {
-    return await sql<Project[]>`
-      SELECT p.id, p.name, p.status
+    return await sql<ProjectSummary[]>`
+      SELECT p.id, p.name, p.status, p.created_at,
+        COUNT(t.id)::int AS total,
+        COUNT(t.id) FILTER (
+          WHERE COALESCE(t.amount, 0) < GREATEST(COALESCE(pt.amount, 1), 1)
+        )::int AS missing
       FROM project p
-      ORDER BY p.status`;
+      LEFT JOIN project_thread pt ON p.id = pt.project_id
+      LEFT JOIN thread t ON pt.thread_id = t.id
+      GROUP BY p.id
+      ORDER BY p.created_at DESC, p.id DESC`;
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch the project list.');
   }
 }
 
-export async function getProject(id: string) {
+export async function getProject(id: number) {
   try {
     const data = await sql<ProjectDetails[]>`
       SELECT p.*,
        COALESCE(json_agg(json_build_object(
            'id', t.id,
            'number', t.number,
-           'amount', t.amount
+           'name', t.name,
+           'amount', COALESCE(t.amount, 0),
+           'needed', pt.amount
        )) FILTER (WHERE t.id IS NOT NULL), '[]') AS threads
       FROM project p
       LEFT JOIN project_thread pt ON p.id = pt.project_id
@@ -48,5 +63,115 @@ export async function getProject(id: string) {
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to fetch the project.');
+  }
+}
+
+// ── Changes. Call these only from server actions that check access first. ──
+
+type Tx = postgres.TransactionSql;
+
+async function moulineId(tx: Tx) {
+  const [found] = await tx<{ id: number }[]>`
+    SELECT id FROM collection WHERE name ILIKE 'moulin%' ORDER BY id LIMIT 1`;
+  if (found) return found.id;
+  const [made] = await tx<{ id: number }[]>`
+    INSERT INTO collection (name) VALUES ('Mouliné') RETURNING id`;
+  return made.id;
+}
+
+// Numbers may be stored as "1", "01" or "ECRUT", so match them by meaning.
+async function moulineByCode(tx: Tx, collectionId: number) {
+  const rows = await tx<{ id: number; number: string }[]>`
+    SELECT id, number FROM thread WHERE collection_id = ${collectionId}`;
+  const ids = new Map<string, number>();
+  for (const row of rows) {
+    const code = codeOf(row.number);
+    if (code && !ids.has(code)) ids.set(code, row.id);
+  }
+  return ids;
+}
+
+const newThread = (code: string, amount: number, collectionId: number) => ({
+  number: code,
+  name: DMC[code][1],
+  color: hexOf(code),
+  is_discontinued: false,
+  amount,
+  collection_id: collectionId,
+});
+
+export async function saveThreadAmount(id: number, amount: number) {
+  try {
+    await sql`UPDATE thread SET amount = ${amount} WHERE id = ${id}`;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save the thread.');
+  }
+}
+
+export async function saveMoulineAmounts(
+  amounts: Record<string, number>,
+  replace: boolean,
+) {
+  try {
+    await sql.begin(async (tx) => {
+      const collectionId = await moulineId(tx);
+      const ids = await moulineByCode(tx, collectionId);
+      if (replace) {
+        await tx`UPDATE thread SET amount = 0 WHERE collection_id = ${collectionId}`;
+      }
+      const added = [];
+      for (const [code, amount] of Object.entries(amounts)) {
+        const id = ids.get(code);
+        if (id) {
+          await tx`UPDATE thread SET amount = ${amount} WHERE id = ${id}`;
+        } else if (amount > 0) {
+          added.push(newThread(code, amount, collectionId));
+        }
+      }
+      if (added.length) await tx`INSERT INTO thread ${tx(added)}`;
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save your stash.');
+  }
+}
+
+export async function createProject(name: string, needs: ThreadNeed[]) {
+  try {
+    return await sql.begin(async (tx) => {
+      const [project] = await tx<{ id: number }[]>`
+        INSERT INTO project (name, status) VALUES (${name}, 'to-do')
+        RETURNING id`;
+      if (needs.length) {
+        const collectionId = await moulineId(tx);
+        const ids = await moulineByCode(tx, collectionId);
+        for (const { code, skeins } of needs) {
+          let id = ids.get(code);
+          if (!id) {
+            const [thread] = await tx<{ id: number }[]>`
+              INSERT INTO thread ${tx(newThread(code, 0, collectionId))}
+              RETURNING id`;
+            id = thread.id;
+          }
+          await tx`
+            INSERT INTO project_thread (project_id, thread_id, amount)
+            VALUES (${project.id}, ${id}, ${skeins})`;
+        }
+      }
+      return project.id;
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save the project.');
+  }
+}
+
+export async function saveProjectStatus(id: number, status: string) {
+  try {
+    await sql`UPDATE project SET status = ${status} WHERE id = ${id}`;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save the project.');
   }
 }

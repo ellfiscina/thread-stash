@@ -1,12 +1,19 @@
 export interface ProjectThread {
   id: number;
   number: string;
+  name: string;
+  // Skeins owned
   amount: number;
+  // Skeins the project needs, when known
+  needed: number | null;
 }
 
-export interface Thread extends ProjectThread {
+export interface Thread {
+  id: number;
+  number: string;
   name: string;
   color: string;
+  amount: number;
   is_discontinued: boolean;
 }
 
@@ -22,6 +29,22 @@ export interface Project {
   created_at: string;
 }
 
+export interface ProjectSummary extends Project {
+  total: number;
+  missing: number;
+}
+
 export interface ProjectDetails extends Project {
   threads: ProjectThread[];
+}
+
+export interface ThreadNeed {
+  code: string;
+  skeins: number;
+}
+
+export interface ActionResult {
+  ok: boolean;
+  message?: string;
+  id?: number;
 }

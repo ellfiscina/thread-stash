@@ -1,0 +1,177 @@
+import { boldPhase, findGrid, readChart } from './core';
+import { glyphs, maskFrom, readPdf, words } from './pdf-read';
+import { Chart } from './types';
+
+// Everything here runs in the browser. Files are never sent anywhere.
+
+export class PatternError extends Error {}
+
+const loadPdf = async () => {
+  const pdf = await import('pdfjs-dist');
+  pdf.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.min.mjs',
+    import.meta.url,
+  ).toString();
+  return pdf;
+};
+
+const isPdf = async (file: Blob) =>
+  new TextDecoder()
+    .decode(await file.slice(0, 1024).arrayBuffer())
+    .includes('%PDF');
+
+export const toCanvas = async (file: Blob, longest: number) => {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const { naturalWidth: w, naturalHeight: h } = image;
+    const scale = Math.min(1, longest / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
+
+const chartFromPdf = async (
+  file: Blob,
+  tell: (text: string) => void,
+): Promise<Chart> => {
+  const found = await readPdf(
+    await loadPdf(),
+    new Uint8Array(await file.arrayBuffer()),
+    tell,
+  );
+  if (found.none) {
+    throw new PatternError(
+      'This PDF’s chart isn’t stored as readable symbols. Open a sharp screenshot of the chart page instead.',
+    );
+  }
+  const pdf = found as unknown as Omit<Chart, 'kind' | 'colors'> & {
+    alone: boolean;
+    charts: number;
+    colors: { n: number; mask: HTMLCanvasElement; code: string | null }[];
+  };
+  return {
+    kind: 'pdf',
+    W: pdf.W,
+    H: pdf.H,
+    map: pdf.map,
+    ox: pdf.ox,
+    oy: pdf.oy,
+    colors: pdf.colors.map(({ n, mask, code }, id) => ({
+      id,
+      n,
+      mask,
+      key: code,
+      code,
+      rgb: [255, 255, 255],
+      lab: null,
+    })),
+    note: pdf.alone
+      ? `Only the largest of ${pdf.charts} chart pages was read, because the pages don’t print their row and column numbers.`
+      : undefined,
+  };
+};
+
+const chartFromScreenshot = async (file: Blob): Promise<Chart> => {
+  const canvas = await toCanvas(file, 3000);
+  const pixels = canvas
+    .getContext('2d')!
+    .getImageData(0, 0, canvas.width, canvas.height);
+  const { xs, ys } = findGrid(pixels) as { xs: number[]; ys: number[] };
+  if (xs.length < 6 || ys.length < 6) {
+    throw new PatternError(
+      'No grid found in that picture. Try a sharp, straight screenshot of the chart, or use “Start from a picture”.',
+    );
+  }
+  const read = readChart(pixels, { xs, ys }) as {
+    W: number;
+    H: number;
+    map: Int16Array;
+    colors: { n: number; rgb: number[]; lab: number[]; cell: number[] }[];
+  };
+  const stitches = read.colors.reduce((sum, colour) => sum + colour.n, 0);
+  const pale = read.colors
+    .filter(({ lab: [l, a, b] }) => l > 88 && Math.hypot(a, b) < 7)
+    .reduce((sum, colour) => sum + colour.n, 0);
+  const before = (lines: number[], vertical: boolean) =>
+    (10 - (boldPhase(pixels, lines, vertical) as number)) % 10;
+  return {
+    kind: 'image',
+    W: read.W,
+    H: read.H,
+    map: read.map,
+    ox: before(xs, true),
+    oy: before(ys, false),
+    blackAndWhite: pale > 0.8 * stitches,
+    colors: read.colors.map(({ n, rgb, cell: [row, column] }, id) => ({
+      id,
+      n,
+      mask: maskFrom(
+        canvas,
+        xs[column] + 2,
+        ys[row] + 2,
+        xs[column + 1] - xs[column] - 3,
+        ys[row + 1] - ys[row] - 3,
+        0.3 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2],
+      ) as HTMLCanvasElement,
+      key: null,
+      tint: rgb,
+      code: null,
+      rgb,
+      lab: null,
+    })),
+  };
+};
+
+export const openPattern = async (file: Blob, tell: (text: string) => void) =>
+  (await isPdf(file)) ? chartFromPdf(file, tell) : chartFromScreenshot(file);
+
+// A stash list as plain text, from a CSV, text or PDF export.
+export const readListFile = async (file: Blob) => {
+  if (await isPdf(file)) {
+    const pdf = await loadPdf();
+    const doc = await pdf.getDocument({
+      data: new Uint8Array(await file.arrayBuffer()),
+      isEvalSupported: false,
+      disableFontFace: true,
+      verbosity: 0,
+    }).promise;
+    let text = '';
+    for (let page = 1; page <= doc.numPages; page++) {
+      const found = words(
+        await glyphs(await doc.getPage(page), pdf.OPS),
+      ) as unknown as { t: string; y: number }[];
+      let line: number | null = null;
+      for (const word of found) {
+        if (line !== null) text += Math.abs(word.y - line) > 2 ? '\n' : '\t';
+        text += word.t;
+        line = word.y;
+      }
+      text += '\n';
+    }
+    return text;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    throw new PatternError('Spreadsheet files can’t be read');
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(bytes);
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+};

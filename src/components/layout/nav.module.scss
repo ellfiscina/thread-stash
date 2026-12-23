@@ -1,85 +1,94 @@
-@use '../../styles/custom' as *;
+@use "../../styles/custom" as *;
 
 .header {
-  background-color: $blush;
-  background-image: radial-gradient(circle, #ffc4c7 1.4px, transparent 1.6px);
-  background-size: 14px 14px;
-  padding: 20px 0 0;
+  background: $page-bg;
 }
 
-.headerInner {
+.inner {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  min-height: 60px;
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: auto;
-  color: $ink;
-  text-decoration: none;
-
-  &:hover {
-    color: $ink;
-  }
-}
-
-.logoText {
-  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
-  font-size: 1.8rem;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.25rem;
   font-weight: 600;
   color: $ink;
-  line-height: 1;
-}
-
-.addBtn {
-  background: $primary;
-  color: #fff;
-  border-radius: 999px;
-  padding: 9px 20px;
-  font-weight: 700;
-  font-size: 0.85rem;
   text-decoration: none;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  transition: background 0.15s;
-
-  &:hover {
-    background: $primary-dark;
-    color: #fff;
-  }
 }
 
 .tabs {
   display: flex;
-  gap: 4px;
-  margin-top: 14px;
   list-style: none;
+  margin: 0;
   padding: 0;
 }
 
 .tab {
-  padding: 10px 22px;
-  border-radius: 14px 14px 0 0;
-  font-family: var(--font-fredoka), 'Fredoka', sans-serif;
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: $ink;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $soft;
+  font-weight: 600;
   text-decoration: none;
-  display: inline-block;
-  transition: background 0.12s;
 
-  &:hover:not(.active) {
-    background: rgba(58, 46, 52, 0.07);
-    color: $ink;
+  &[aria-current="page"] {
+    color: $primary;
   }
 
-  &.active {
-    background: $page-bg;
-    color: $ink;
+  &:focus-visible {
+    outline: 3px solid $ink;
+    outline-offset: -3px;
+    border-radius: 12px;
+  }
+}
+
+// Phone: a bar at the bottom, within reach of a thumb
+@media (max-width: 767px) {
+  .nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    background: $card-bg;
+    border-top: 1px solid $line;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabs {
+    justify-content: space-around;
+  }
+
+  .tabs li {
+    flex: 1;
+  }
+
+  .tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 62px;
+    font-size: 0.82rem;
+
+    svg {
+      font-size: 1.15rem;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    gap: 6px;
+  }
+
+  .tab {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+
+    &[aria-current="page"] {
+      background: $primary-light;
+    }
   }
 }

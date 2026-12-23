@@ -8,8 +8,9 @@ This file provides guidance for AI assistants working in this repository. It cov
 
 **Thread Stash** is an embroidery floss and project management web application. It allows users to:
 
-- Browse their thread/floss inventory organized by collection
-- Manage embroidery projects and the threads assigned to them
+- See every DMC colour, mark how many skeins they own, and import a list from another app
+- Manage embroidery projects and see which threads are still missing
+- Simplify a cross stitch pattern (PDF or screenshot), or make one from a picture, using threads they own
 - Calculate required fabric dimensions based on stitch counts
 - Estimate floss usage (in skeins) based on stitch count, strands, and fabric type
 
@@ -26,7 +27,8 @@ The application is built with **Next.js 16 (App Router)**, **React 19**, **Postg
 | UI Library | Bootstrap 5.3 + SCSS |
 | Icons | Font Awesome (React) |
 | Database | PostgreSQL via `postgres` npm package (v4) |
-| Font | Roboto (Google Fonts via `next/font`) |
+| Fonts | Gabarito (headings) and Figtree (text), Google Fonts via `next/font` |
+| PDF | `pdfjs-dist` (reading patterns), `jspdf` (saving them), both loaded only when used |
 | Linting | ESLint 9 (flat config) + `eslint-config-next` (includes TypeScript ESLint) |
 | Formatting | Prettier (integrated via eslint-plugin-prettier) |
 | Styling | Sass/SCSS |
@@ -36,45 +38,25 @@ The application is built with **Next.js 16 (App Router)**, **React 19**, **Postg
 ## Directory Structure
 
 ```
-thread-stash/
-├── src/
-│   ├── app/                        # Next.js App Router pages
-│   │   ├── layout.tsx              # Root layout (Nav, BootstrapClient, fonts)
-│   │   ├── page.tsx                # Home page
-│   │   ├── projects/               # Projects feature
-│   │   │   ├── page.tsx            # Server component: project list + detail panel
-│   │   │   ├── page.module.scss    # Scoped styles for the projects page
-│   │   │   ├── project-details.tsx # Server component: fetches and renders one project
-│   │   │   ├── project-list-item.tsx # Client component: clickable list item
-│   │   │   ├── project-selector.tsx  # Client component: selection behavior
-│   │   │   └── dismiss-button.tsx    # Client component: dismiss panel button
-│   │   ├── threads/
-│   │   │   └── page.tsx            # Server component: thread list by collection
-│   │   ├── floss-calculator/
-│   │   │   ├── page.tsx            # Server component: page wrapper
-│   │   │   └── calculator.tsx      # Client component: floss usage calculator
-│   │   └── fabric-calculator/
-│   │       ├── page.tsx            # Server component: page wrapper
-│   │       └── calculator.tsx      # Client component: fabric size calculator
-│   ├── components/
-│   │   └── layout/
-│   │       └── nav.tsx             # Top navigation bar (client component)
-│   ├── lib/
-│   │   ├── types.ts                # TypeScript interfaces for domain models
-│   │   ├── data.ts                 # All database query functions
-│   │   ├── utils.ts                # Utility/helper functions
-│   │   ├── fabric-count.ts         # Fabric count constants (Aida + Linen/Evenweave)
-│   │   └── bootstrap-client.ts    # Client component that initializes Bootstrap JS
-│   └── styles/
-│       ├── globals.scss            # Global styles, imports Bootstrap
-│       └── custom.scss             # Custom SCSS variables and theme overrides
-├── public/                         # Static assets (SVGs)
-├── next.config.ts                  # Next.js config (Unsplash image domain, Sass options)
-├── tsconfig.json                   # TypeScript config
-├── eslint.config.mjs               # ESLint flat config
-├── .prettierignore
-├── package.json
-└── package-lock.json
+src/
+├── app/
+│   ├── layout.tsx            # Root layout (Nav, fonts)
+│   ├── page.tsx              # Redirects to /threads
+│   ├── actions.ts            # Server actions: every change goes through here
+│   ├── threads/              # Stash: shade card, thread sheet, list import
+│   ├── projects/             # Project list, new project, [id] detail
+│   ├── simplify/             # Pattern simplifier (runs in the browser)
+│   └── tools/                # Fabric and floss calculators
+├── components/               # Nav, Sheet, Skein, Unlock, CopyList
+├── lib/
+│   ├── access.ts             # Passcode check for editing
+│   ├── data.ts               # All database queries
+│   ├── types.ts              # Domain interfaces
+│   ├── dmc.ts, dmc-colors.json  # DMC numbers, names, approximate colours
+│   ├── families.ts           # Shade card grouping
+│   ├── calc.ts               # Skein and fabric formulas
+│   └── pattern/              # Reading, simplifying and exporting patterns
+└── styles/
 ```
 
 ---
@@ -92,9 +74,12 @@ Create a `.env.local` file with:
 
 ```
 POSTGRES_URL=postgres://user:password@host:port/database
+STASH_PASSCODE=a-passcode-you-choose
 ```
 
 The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'require'`), so a remote connection is expected by default.
+
+`STASH_PASSCODE` turns on editing. Without it the app is read-only.
 
 ### Common Commands
 
@@ -107,7 +92,7 @@ npm run lint    # Run ESLint (`eslint .`; reports warnings/errors)
 
 `next build` no longer runs ESLint (Next.js 16 removed `next lint`), so run `npm run lint` separately. Type checking still runs during `next build`; `npx tsc --noEmit` checks types on its own.
 
-The `/threads` page is statically prerendered, so `npm run build` needs a reachable database (`POSTGRES_URL`). `/projects` is rendered per request.
+Every page that reads the database is rendered per request, so `npm run build` doesn't need a database.
 
 There is currently no test suite — no test framework is configured.
 
@@ -140,13 +125,21 @@ export async function fetchThreads() {
 - Use generic type parameters (e.g., `sql<ThreadList[]>`) to get typed results.
 - Only call data functions from server components.
 
+### Changing Data
+
+Anyone can open the site, so every server action in `src/app/actions.ts` must call `canEdit()` before it writes, and must clean its input. Functions in `data.ts` that write are only called from there.
+
+### Patterns Stay on the Device
+
+`/simplify` reads patterns and pictures in the browser. **Never upload, store or log them.** Saving a project sends only its name, DMC numbers and skeins. The files in `src/lib/pattern/*.js` are plain JavaScript; the typed way in is `model.ts`, `open-file.ts` and `export-pdf.ts`. The pattern's key decides colours, not the tint printed on the chart.
+
 ### Type Definitions (`src/lib/types.ts`)
 
 Domain model interfaces live here. Interfaces use inheritance to share common fields:
 
 ```
-ProjectThread → Thread → ThreadList
-Project → ProjectDetails
+Thread → ThreadList
+Project → ProjectSummary, ProjectDetails
 ```
 
 Add new domain types here. Use `interface`, not `type alias`, for consistency with existing code.
@@ -155,7 +148,7 @@ Add new domain types here. Use `interface`, not `type alias`, for consistency wi
 
 - **Bootstrap 5** is the primary UI framework. Use Bootstrap utility classes and grid system (`container`, `row`, `col-sm-*`, etc.) whenever possible.
 - **Global styles** are in `src/styles/globals.scss`. It loads Bootstrap with `@use 'bootstrap/scss/bootstrap' with (...)` and defines base styles. Use `@use`, not the deprecated `@import`, in our own Sass. Bootstrap 5.3 still uses `@import` internally; `sassOptions.quietDeps` in `next.config.ts` hides those dependency warnings.
-- **Custom SCSS variables** (e.g., `$primary`, `$primary-dark`) are in `src/styles/custom.scss`. To override a Bootstrap default, pass the variable in the `with (...)` block of the Bootstrap `@use` in `globals.scss` (currently only `$primary`).
+- **Custom SCSS variables** (e.g., `$primary`, `$primary-dark`) are in `src/styles/custom.scss`. To override a Bootstrap default, pass the variable in the `with (...)` block of the Bootstrap `@use` in `globals.scss`.
 - **CSS Modules** (`.module.scss`) are used for page-specific styles that shouldn't be global.
 - Do not use Tailwind, styled-components, or CSS-in-JS.
 
@@ -163,9 +156,9 @@ Add new domain types here. Use `interface`, not `type alias`, for consistency wi
 
 The nav is in `src/components/layout/nav.tsx` and is rendered in the root layout. Add new top-level routes there.
 
-### Bootstrap JS Initialization
+### Bootstrap JS
 
-Bootstrap's JavaScript behaviors (dropdowns, modals, etc.) require client-side initialization. This is handled in `src/lib/bootstrap-client.ts`, which is a client component imported in the root layout. You do not need to import Bootstrap JS elsewhere.
+Bootstrap's JavaScript isn't loaded. Dialogs use `src/components/sheet.tsx`, disclosures use `<details>`.
 
 ---
 
@@ -173,9 +166,9 @@ Bootstrap's JavaScript behaviors (dropdowns, modals, etc.) require client-side i
 
 ### File Naming
 
-- React component files: **PascalCase** for the component itself, but **kebab-case** for the file name (e.g., `project-list-item.tsx` exports `ProjectListItem`).
-- Library/utility files: kebab-case (e.g., `fabric-count.ts`, `bootstrap-client.ts`).
-- Styles: kebab-case (e.g., `globals.scss`, `page.module.scss`).
+- React component files: **PascalCase** for the component itself, but **kebab-case** for the file name (e.g., `stash-board.tsx` exports `StashBoard`).
+- Library/utility files: kebab-case (e.g., `fabric-count.ts`).
+- Styles: kebab-case (e.g., `globals.scss`, `stash.module.scss`).
 
 ### Imports
 
@@ -232,9 +225,9 @@ The application expects these PostgreSQL tables:
 | Table | Key Columns |
 |---|---|
 | `collection` | `id`, `name` |
-| `thread` | `id`, `number`, `name`, `color`, `is_discontinued`, `collection_id` |
+| `thread` | `id`, `number`, `name`, `color`, `amount` (skeins owned), `is_discontinued`, `collection_id` |
 | `project` | `id`, `name`, `status`, `created_at` |
-| `project_thread` | `project_id`, `thread_id`, `amount` |
+| `project_thread` | `project_id`, `thread_id`, `amount` (skeins needed) |
 
 Relationships:
 - `thread.collection_id → collection.id`
@@ -268,9 +261,9 @@ Relationships:
 
 ## External Integrations
 
-- **Images:** Remote images from `images.unsplash.com` are configured in `next.config.ts` for use with the Next.js `<Image>` component.
 - **Database:** PostgreSQL accessed via the `postgres` npm package. Connection requires `POSTGRES_URL` env var with SSL.
-- **Fonts:** Roboto loaded via `next/font/google` in the root layout.
+- **DMC colours:** compiled by MakeBead (CC BY 4.0). Keep the credit on `/simplify`.
+- **Fonts:** Gabarito and Figtree loaded via `next/font/google` in the root layout.
 
 ---
 
@@ -278,6 +271,6 @@ Relationships:
 
 - No test framework (no Jest, Vitest, or testing library)
 - No CI/CD pipeline configuration
-- No authentication or authorization
-- No API routes (all data fetching is server-side via RSC)
+- No user accounts (one shared passcode protects editing)
+- No API routes (reads use RSC, changes use server actions)
 - No global state management library

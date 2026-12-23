@@ -1,11 +1,5 @@
-import FeaturesSection from './features-section';
-import HeroSection from './hero-section';
+import { redirect } from 'next/navigation';
 
 export default function Home() {
-  return (
-    <main>
-      <HeroSection />
-      <FeaturesSection />
-    </main>
-  );
+  redirect('/threads');
 }

@@ -1,36 +1,63 @@
-import PageHeader from '@/components/layout/page-header';
+import Link from 'next/link';
+
+import { canEdit, hasPasscode } from '@/lib/access';
 import { fetchProjects } from '@/lib/data';
+import { projectStatuses } from '@/lib/project-status';
 
-import ProjectDetails from './project-details';
-import ProjectListItem from './project-list-item';
+import NewProject from './new-project';
+import styles from './projects.module.scss';
 
-const ProjectList = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) => {
-  // Read searchParams first so the page renders per request and never
-  // queries the database at build time.
-  const { id } = await searchParams;
+export const dynamic = 'force-dynamic';
+
+const Projects = async () => {
   const projects = await fetchProjects();
+  const known = Object.keys(projectStatuses);
+  const groups = [
+    ...known.map((status) => ({
+      status,
+      label: projectStatuses[status],
+      items: projects.filter((project) => project.status === status),
+    })),
+    {
+      status: 'other',
+      label: 'Other',
+      items: projects.filter((project) => !known.includes(project.status)),
+    },
+  ].filter((group) => group.items.length);
+
   return (
     <>
-      <PageHeader
-        title='Projects'
-        subtitle='Track your embroidery projects and the threads assigned to each one.'
-      />
-      <div className='page-content'>
-        <div className='container py-4'>
-          <ul className='list-group list-group-flush shadow-sm rounded'>
-            {projects.map((project, index) => (
-              <ProjectListItem key={`thread-${index}`} project={project} />
+      <h1 className='mb-1'>Projects</h1>
+      <p className='lead-note'>
+        See which threads each project still needs. A pattern you simplify can
+        be saved here as a project.
+      </p>
+      <NewProject editable={await canEdit()} unlockable={hasPasscode()} />
+      {groups.map(({ status, label, items }) => (
+        <section key={status} className='mt-4'>
+          <h2>{label}</h2>
+          <div className={styles.grid}>
+            {items.map((project) => (
+              <Link
+                key={project.id}
+                href={`/projects/${project.id}`}
+                className={styles.project}
+              >
+                <strong>{project.name}</strong>
+                <span className='soft'>
+                  {project.total === 0
+                    ? 'No threads added'
+                    : project.missing === 0
+                      ? `You have all ${project.total} threads`
+                      : `${project.missing} of ${project.total} threads to buy`}
+                </span>
+              </Link>
             ))}
-          </ul>
-        </div>
-      </div>
-      {id && <ProjectDetails projectId={id.toString()} />}
+          </div>
+        </section>
+      ))}
     </>
   );
 };
 
-export default ProjectList;
+export default Projects;

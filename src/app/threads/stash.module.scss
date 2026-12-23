@@ -1,0 +1,83 @@
+@use "../../styles/custom" as *;
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.filters {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 8px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 360px) auto;
+    justify-content: start;
+  }
+}
+
+.family {
+  margin-top: 28px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 8px;
+}
+
+.pick {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+
+  &:focus-visible {
+    outline: 3px solid $ink;
+    outline-offset: 2px;
+  }
+}
+
+.count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  border-radius: 999px;
+  background: $ink;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+
+  button {
+    width: 64px;
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+}
+
+.near {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}

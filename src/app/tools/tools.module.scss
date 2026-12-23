@@ -1,0 +1,15 @@
+@use "../../styles/custom" as *;
+
+.answer {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  font-weight: 600;
+  color: $primary;
+  margin: 4px 0 14px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
