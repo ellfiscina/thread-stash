@@ -48,14 +48,13 @@ const FabricCalculator = () => {
           onCount={setCount}
           onOverTwo={setOverTwo}
         />
-        <div>
-          <NumberField
-            id='border'
-            label={`Extra on each side (${inches ? 'in' : 'cm'})`}
-            value={border}
-            min={0}
-            onChange={setBorder}
-          />
+        <NumberField
+          id='border'
+          label={`Extra on each side (${inches ? 'in' : 'cm'})`}
+          value={border}
+          min={0}
+          onChange={setBorder}
+        >
           <div className='form-check mt-2'>
             <input
               id='inches'
@@ -68,7 +67,7 @@ const FabricCalculator = () => {
               Use inches
             </label>
           </div>
-        </div>
+        </NumberField>
       </div>
     </div>
   );

@@ -5,11 +5,27 @@
   font-size: clamp(1.7rem, 7vw, 2.3rem);
   font-weight: 600;
   color: $primary;
-  margin: 4px 0 14px;
+  margin: 4px 0 0;
 }
 
 .fields {
+  // Two columns, or one when large text leaves too little room for two
+  --column: max(7.5rem, calc(50% - 8px));
+
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr));
+  column-gap: 16px;
+
+  // Label, field and checkbox share rows with the neighbouring field, so they
+  // stay level when a label wraps
+  > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    margin-top: 16px;
+  }
+
+  :global(.form-label) {
+    align-self: end;
+  }
 }
