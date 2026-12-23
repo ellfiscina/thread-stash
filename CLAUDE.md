@@ -42,6 +42,7 @@ src/
 ├── app/
 │   ├── layout.tsx            # Root layout (Nav, fonts)
 │   ├── page.tsx              # Redirects to /threads, or to the demo when locked
+│   ├── manifest.ts           # Makes every page part of the home screen app
 │   ├── actions.ts            # Server actions: every change goes through here
 │   ├── threads/              # Stash: shade card, thread sheet, list import
 │   ├── projects/             # Project list, new project, [id] detail with edit and delete
@@ -141,6 +142,10 @@ Every server action in `src/app/actions.ts` must call `isUnlocked()` before it w
 
 - Screens shared with the demo get their changes from `useStashActions()`, never straight from `@/app/actions`. A new action also needs a demo version, and a line in `stash-actions.tsx` that wraps it in `safely()` so a lost connection shows a message instead of crashing the page; the type check fails without either.
 - Links between main pages on those screens use `AppLink` or `useBase()`, so they stay inside the demo.
+
+### Home Screen App
+
+`src/app/manifest.ts` lets the whole site run without browser controls when it is added to a phone's home screen. There is no Back or Reload button there, so every page needs its own way back. Save files with `saveFile()` (`src/lib/save-file.ts`): on an iPhone, a plain download opens a preview with no way back.
 
 ### Patterns Stay on the Device
 
