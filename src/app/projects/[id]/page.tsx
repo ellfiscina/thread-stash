@@ -15,12 +15,16 @@ import StatusPicker from './status-picker';
 
 const skeins = (n: number) => `${n} ${n === 1 ? 'skein' : 'skeins'}`;
 
+// PostgreSQL integers stop at 2147483647, and a higher number is an error.
+const isProjectId = (id: number) =>
+  Number.isInteger(id) && id > 0 && id <= 2147483647;
+
 const Project = async ({ params }: { params: Promise<{ id: string }> }) => {
   // Checked first, so a visitor can't tell which projects exist.
   if (!(await isUnlocked())) return <Locked title='Project' />;
 
   const id = Number((await params).id);
-  const project = Number.isInteger(id) && id > 0 && (await getProject(id));
+  const project = isProjectId(id) && (await getProject(id));
   if (!project) notFound();
 
   const threads = project.threads.map((thread) => {
