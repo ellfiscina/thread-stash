@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 
 import { addProject } from '@/app/actions';
+import CountField from '@/components/count-field';
 import Unlock from '@/components/unlock';
 import { skeinsFor } from '@/lib/calc';
-import { fabricCounts } from '@/lib/fabric-count';
 import { patternPdf } from '@/lib/pattern/export-pdf';
 import { Chart, Simplified, Swaps } from '@/lib/pattern/types';
 
@@ -28,6 +28,7 @@ const SaveStep = ({
   const [message, setMessage] = useState('');
   const [name, setName] = useState('');
   const [count, setCount] = useState(14);
+  const [overTwo, setOverTwo] = useState(false);
   const [strands, setStrands] = useState(2);
   const [saved, setSaved] = useState<number | null>(null);
   const [problem, setProblem] = useState('');
@@ -65,7 +66,7 @@ const SaveStep = ({
         name,
         Object.entries(stitches).map(([code, n]) => ({
           code,
-          skeins: Math.ceil(skeinsFor(n, strands, count)),
+          skeins: Math.ceil(skeinsFor(n, strands, count, overTwo)),
         })),
       );
       if (answer.ok) setSaved(answer.id!);
@@ -112,21 +113,13 @@ const SaveStep = ({
               />
               <div className='row g-2 mt-1'>
                 <div className='col-6'>
-                  <label htmlFor='cloth' className='form-label'>
-                    Fabric
-                  </label>
-                  <select
+                  <CountField
                     id='cloth'
-                    className='form-select'
-                    value={count}
-                    onChange={(event) => setCount(Number(event.target.value))}
-                  >
-                    {fabricCounts.map((option) => (
-                      <option key={option} value={option}>
-                        {option} count
-                      </option>
-                    ))}
-                  </select>
+                    count={count}
+                    overTwo={overTwo}
+                    onCount={setCount}
+                    onOverTwo={setOverTwo}
+                  />
                 </div>
                 <div className='col-6'>
                   <label htmlFor='strand' className='form-label'>
