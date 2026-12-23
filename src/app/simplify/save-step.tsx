@@ -8,6 +8,7 @@ import { useStashActions } from '@/components/stash-actions';
 import { skeinsFor } from '@/lib/calc';
 import { patternPdf } from '@/lib/pattern/export-pdf';
 import { Chart, Simplified, Swaps } from '@/lib/pattern/types';
+import { saveFile } from '@/lib/save-file';
 
 export interface SaveTarget {
   id: number;
@@ -22,6 +23,13 @@ interface SaveStepProps {
   projectId?: number;
 }
 
+const outcomes = {
+  saved: 'Saved with your downloads.',
+  shared: '',
+  closed: '',
+  blocked: 'The PDF is ready. Press Save as PDF again.',
+};
+
 const SaveStep = ({
   chart,
   result,
@@ -31,6 +39,12 @@ const SaveStep = ({
 }: SaveStepProps) => {
   const { addProject, addProjectThreads } = useStashActions();
   const [message, setMessage] = useState('');
+  const [pdf, setPdf] = useState<{
+    file: File;
+    chart: Chart;
+    result: Simplified;
+    swaps: Swaps;
+  }>();
   const [name, setName] = useState('');
   const [count, setCount] = useState(14);
   const [overTwo, setOverTwo] = useState(false);
@@ -44,20 +58,24 @@ const SaveStep = ({
   const [problem, setProblem] = useState('');
   const [busy, startSaving] = useTransition();
 
-  const savePdf = async () => {
+  const makePdf = async () => {
     setMessage('Making the PDF…');
     await new Promise((resolve) => setTimeout(resolve, 50));
+    const blob = await patternPdf(chart, result, swaps);
+    const file = new File([blob], 'Simplified pattern.pdf', {
+      type: 'application/pdf',
+    });
+    setPdf({ file, chart, result, swaps });
+    return file;
+  };
+
+  const savePdf = async () => {
     try {
-      const blob = await patternPdf(chart, result, swaps);
-      const file = new File([blob], 'Simplified pattern.pdf', {
-        type: 'application/pdf',
-      });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(file);
-      link.download = file.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      setMessage('Saved with your downloads.');
+      // One made earlier is used again, so the share sheet can open at once.
+      const current =
+        pdf?.chart === chart && pdf.result === result && pdf.swaps === swaps;
+      const outcome = await saveFile(current ? pdf.file : await makePdf());
+      setMessage(outcomes[outcome]);
     } catch (error) {
       console.error(error);
       setMessage('The PDF couldn’t be made. Try again.');
