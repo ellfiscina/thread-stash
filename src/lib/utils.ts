@@ -1,18 +1,27 @@
-import { Thread, ThreadList } from './types';
+import { codeOf } from './dmc';
+import { ThreadList } from './types';
 
-export const groupedByCollection = (threads: ThreadList[]) => {
-  const map = new Map<string, Thread[]>();
+export const isMouline = (collection: string | null) =>
+  /^moulin/i.test(collection ?? '');
 
+// Skeins owned of each DMC stranded cotton colour.
+export const ownedMouline = (threads: ThreadList[]) => {
+  const owned: Record<string, number> = {};
   for (const thread of threads) {
-    const key = thread.collection;
-    if (!map.has(key)) {
-      map.set(key, []);
+    const code = isMouline(thread.collection) && codeOf(thread.number);
+    if (code && thread.amount > 0) {
+      owned[code] = (owned[code] ?? 0) + thread.amount;
     }
-    map.get(key)!.push(thread);
   }
+  return owned;
+};
 
-  return Array.from(map, ([collection, threads]) => ({
-    collection,
-    threads,
-  }));
+export const otherCollections = (threads: ThreadList[]) => {
+  const groups = new Map<string, ThreadList[]>();
+  for (const thread of threads) {
+    if (isMouline(thread.collection) && codeOf(thread.number)) continue;
+    const key = thread.collection ?? 'Other';
+    groups.set(key, [...(groups.get(key) ?? []), thread]);
+  }
+  return Array.from(groups, ([collection, items]) => ({ collection, items }));
 };

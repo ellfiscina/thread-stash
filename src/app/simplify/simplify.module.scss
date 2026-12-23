@@ -1,0 +1,155 @@
+@use "../../styles/custom" as *;
+
+.choices {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  h2 {
+    margin-bottom: 4px;
+  }
+
+  p {
+    color: $soft;
+  }
+}
+
+.step {
+  margin-top: 36px;
+
+  > h2 {
+    font-size: 1.6rem;
+  }
+}
+
+.split {
+  display: grid;
+  gap: 16px 32px;
+  margin-top: 14px;
+
+  > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.level {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1.5px solid $line;
+  border-radius: 14px;
+  background: $card-bg;
+  color: $ink;
+  text-align: left;
+
+  strong {
+    display: block;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: $primary;
+    background: $primary-light;
+    box-shadow: 0 0 0 1px $primary;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $ink;
+    outline-offset: 2px;
+  }
+}
+
+.viewBar {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+
+  :global(.btn) {
+    @media (max-width: 400px) {
+      padding-inline: 0.72rem !important;
+    }
+  }
+}
+
+.box {
+  overflow: auto;
+  max-height: min(64vh, 720px);
+  margin: 10px 0;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.sheet {
+  position: relative;
+  margin-inline: auto;
+  cursor: pointer;
+}
+
+.canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.symbol {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgb(45 36 48 / 0.12);
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  > :last-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.joined {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+
+  > span {
+    flex: 1;
+  }
+
+  .symbol {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px 24px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input {
+    width: 96px;
+    flex: none;
+  }
+}

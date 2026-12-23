@@ -1,0 +1,38 @@
+@use "../../styles/custom" as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
+
+.project {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: $card-bg;
+  color: $ink;
+  text-decoration: none;
+
+  strong {
+    font-family: var(--font-heading), system-ui, sans-serif;
+    font-size: 1.15rem;
+  }
+
+  &:hover {
+    border-color: $primary;
+  }
+}
+
+.thread {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.skeins {
+  width: 76px;
+  flex: none;
+}

@@ -6,16 +6,19 @@ const config: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
-  images: {
-    remotePatterns: [
+  async redirects() {
+    return [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-        search: '',
+        source: '/fabric-calculator',
+        destination: '/calculators',
+        permanent: true,
       },
-    ],
+      {
+        source: '/floss-calculator',
+        destination: '/calculators',
+        permanent: true,
+      },
+    ];
   },
   sassOptions: {
     // Bootstrap 5.3 still uses @import and global Sass functions internally;

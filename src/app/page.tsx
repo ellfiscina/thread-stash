@@ -1,11 +1,10 @@
-import FeaturesSection from './features-section';
-import HeroSection from './hero-section';
+import { redirect } from 'next/navigation';
 
-export default function Home() {
-  return (
-    <main>
-      <HeroSection />
-      <FeaturesSection />
-    </main>
-  );
+import { isUnlocked } from '@/lib/access';
+
+export const dynamic = 'force-dynamic';
+
+// Visitors start on a page they can use, not on a locked one.
+export default async function Home() {
+  redirect((await isUnlocked()) ? '/threads' : '/simplify');
 }
