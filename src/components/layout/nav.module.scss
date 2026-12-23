@@ -1,9 +1,7 @@
 @use "../../styles/custom" as *;
 
 .header {
-  background-color: $blush;
-  background-image: radial-gradient(circle, $blush-dot 1.4px, transparent 1.6px);
-  background-size: 14px 14px;
+  background: $blush;
 }
 
 .inner {
