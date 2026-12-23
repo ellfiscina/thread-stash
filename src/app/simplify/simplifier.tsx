@@ -17,7 +17,7 @@ import ChartView from './chart-view';
 import NumberKey from './number-key';
 import PictureSettings, { pictureDefaults } from './picture-settings';
 import Range from './range';
-import SaveStep from './save-step';
+import SaveStep, { SaveTarget } from './save-step';
 import styles from './simplify.module.scss';
 import Symbol from './symbol';
 import ThreadsStep from './threads-step';
@@ -48,13 +48,22 @@ const pictureLevel = (drawing: boolean): Level => ({
 
 interface SimplifierProps {
   owned: Record<string, number>;
+  projects: SaveTarget[];
+  // The project this pattern was opened for
+  projectId?: number;
   editable: boolean;
   unlockable: boolean;
 }
 
 const number = (n: number) => n.toLocaleString('en');
 
-const Simplifier = ({ owned, editable, unlockable }: SimplifierProps) => {
+const Simplifier = ({
+  owned,
+  projects,
+  projectId,
+  editable,
+  unlockable,
+}: SimplifierProps) => {
   const [source, setSource] = useState<Chart | null>(null);
   const [fileId, setFileId] = useState(0);
   const [picture, setPicture] = useState<HTMLCanvasElement | null>(null);
@@ -392,6 +401,8 @@ const Simplifier = ({ owned, editable, unlockable }: SimplifierProps) => {
           chart={chart}
           result={result}
           swaps={swaps}
+          projects={projects}
+          projectId={projectId}
           editable={editable}
           unlockable={unlockable}
         />
