@@ -1,6 +1,7 @@
 import { glyphs, maskFrom, readPdf, textOf, words } from './pdf-read';
 import { SavedPattern, unpackPattern } from './saved-pattern';
 import { ScreenshotRead } from './screenshot.worker';
+import { StandardFonts } from './standard-fonts';
 import { Chart } from './types';
 
 // Everything here runs in the browser. Files are never sent anywhere.
@@ -89,7 +90,7 @@ const chartFromPdf = async (
   const bytes = new Uint8Array(await file.arrayBuffer());
   const saved = unpackPattern(bytes);
   if (saved) return chartFromSaved(saved);
-  const found = await readPdf(await loadPdf(), bytes, tell);
+  const found = await readPdf(await loadPdf(), bytes, tell, StandardFonts);
   if (found.none) {
     throw new PatternError(
       'This PDF’s chart isn’t stored as readable symbols. Open a sharp screenshot of the chart page instead.',

@@ -330,11 +330,13 @@ function numbering(L, W) {
       .map((v) => [v.n, v.r]);
   return { ci: vote(cols, 1), rj: vote(rows, -1), i0, i1, j0, j1 };
 }
-export async function readPdf(lib, data, tell) {
+export async function readPdf(lib, data, tell, StandardFontDataFactory) {
   const doc = await lib.getDocument({
       data,
       isEvalSupported: false,
       disableFontFace: true,
+      StandardFontDataFactory,
+      useWorkerFetch: false,
       verbosity: 0,
     }).promise,
     P = [];
