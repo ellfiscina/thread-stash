@@ -1,6 +1,6 @@
-import { boldPhase, findGrid, readChart } from './core';
 import { glyphs, maskFrom, readPdf, textOf, words } from './pdf-read';
 import { SavedPattern, unpackPattern } from './saved-pattern';
+import { ScreenshotRead } from './screenshot.worker';
 import { Chart } from './types';
 
 // Everything here runs in the browser. Files are never sent anywhere.
@@ -122,36 +122,48 @@ const chartFromPdf = async (
   };
 };
 
+// Reading a large chart takes seconds, so it happens beside the page instead of
+// freezing it. The worker runs on this device too.
+const readScreenshot = (pixels: ImageData) =>
+  new Promise<ScreenshotRead | null>((resolve, reject) => {
+    const worker = new Worker(
+      new URL('./screenshot.worker.ts', import.meta.url),
+      { type: 'module' },
+    );
+    worker.onmessage = ({ data }: MessageEvent<ScreenshotRead | null>) => {
+      worker.terminate();
+      resolve(data);
+    };
+    worker.onerror = (event) => {
+      worker.terminate();
+      reject(new Error(event.message || 'The chart reader stopped.'));
+    };
+    worker.postMessage(pixels, [pixels.data.buffer]);
+  });
+
 const chartFromScreenshot = async (file: Blob): Promise<Chart> => {
   const canvas = await toCanvas(file, 3000);
   const pixels = canvas
     .getContext('2d')!
     .getImageData(0, 0, canvas.width, canvas.height);
-  const { xs, ys } = findGrid(pixels) as { xs: number[]; ys: number[] };
-  if (xs.length < 6 || ys.length < 6) {
+  const read = await readScreenshot(pixels);
+  if (!read) {
     throw new PatternError(
       'No grid found in that picture. Try a sharp, straight screenshot of the chart, or use “Start from a picture”.',
     );
   }
-  const read = readChart(pixels, { xs, ys }) as {
-    W: number;
-    H: number;
-    map: Int16Array;
-    colors: { n: number; rgb: number[]; lab: number[]; cell: number[] }[];
-  };
+  const { xs, ys } = read;
   const stitches = read.colors.reduce((sum, colour) => sum + colour.n, 0);
   const pale = read.colors
     .filter(({ lab: [l, a, b] }) => l > 88 && Math.hypot(a, b) < 7)
     .reduce((sum, colour) => sum + colour.n, 0);
-  const before = (lines: number[], vertical: boolean) =>
-    (10 - (boldPhase(pixels, lines, vertical) as number)) % 10;
   return {
     kind: 'image',
     W: read.W,
     H: read.H,
     map: read.map,
-    ox: before(xs, true),
-    oy: before(ys, false),
+    ox: read.ox,
+    oy: read.oy,
     blackAndWhite: pale > 0.8 * stitches,
     colors: read.colors.map(({ n, rgb, cell: [row, column] }, id) => ({
       id,

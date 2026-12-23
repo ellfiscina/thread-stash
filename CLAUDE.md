@@ -144,7 +144,7 @@ Every server action in `src/app/actions.ts` must call `isUnlocked()` before it w
 
 ### Patterns Stay on the Device
 
-`/simplify` reads patterns and pictures in the browser. **Never upload, store or log them.** Saving a project sends only its name, DMC numbers and skeins. The files in `src/lib/pattern/*.js` are plain JavaScript; the typed way in is `model.ts`, `open-file.ts` and `export-pdf.ts`. A PDF saved here carries its pattern in its metadata (`saved-pattern.ts`), so it can be opened again. The pattern's key decides colours, not the tint printed on the chart.
+`/simplify` reads patterns and pictures in the browser. **Never upload, store or log them.** Saving a project sends only its name, DMC numbers and skeins. Screenshots are read in a web worker (`screenshot.worker.ts`), because a large one takes seconds. The files in `src/lib/pattern/*.js` are plain JavaScript; the typed way in is `model.ts`, `open-file.ts` and `export-pdf.ts`. A PDF saved here carries its pattern in its metadata (`saved-pattern.ts`), so it can be opened again. The pattern's key decides colours, not the tint printed on the chart.
 
 ### Type Definitions (`src/lib/types.ts`)
 
