@@ -43,6 +43,15 @@ export interface ThreadNeed {
   skeins: number;
 }
 
+export interface ProjectChanges {
+  name: string;
+  // Skeins needed, for threads already on the project
+  changed: { id: number; skeins: number }[];
+  // Ids of threads to take off the project
+  removed: number[];
+  added: ThreadNeed[];
+}
+
 export interface ActionResult {
   ok: boolean;
   message?: string;

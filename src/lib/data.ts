@@ -2,6 +2,7 @@ import postgres from 'postgres';
 
 import { codeOf, DMC, hexOf } from './dmc';
 import {
+  ProjectChanges,
   ProjectDetails,
   ProjectSummary,
   ThreadList,
@@ -137,33 +138,102 @@ export async function saveMoulineAmounts(
   }
 }
 
+// Puts threads on a project. One that is already there gets the new amount.
+async function addNeeds(tx: Tx, projectId: number, needs: ThreadNeed[]) {
+  if (!needs.length) return;
+  const collectionId = await moulineId(tx);
+  const ids = await moulineByCode(tx, collectionId);
+  for (const { code, skeins } of needs) {
+    let id = ids.get(code);
+    if (!id) {
+      const [thread] = await tx<{ id: number }[]>`
+        INSERT INTO thread ${tx(newThread(code, 0, collectionId))}
+        RETURNING id`;
+      id = thread.id;
+    }
+    const { count } = await tx`
+      UPDATE project_thread SET amount = ${skeins}
+      WHERE project_id = ${projectId} AND thread_id = ${id}`;
+    if (!count) {
+      await tx`
+        INSERT INTO project_thread (project_id, thread_id, amount)
+        VALUES (${projectId}, ${id}, ${skeins})`;
+    }
+  }
+}
+
+// Holds the project until the change is saved. False when it was deleted.
+async function lockProject(tx: Tx, id: number) {
+  const found = await tx<{ id: number }[]>`
+    SELECT id FROM project WHERE id = ${id} FOR UPDATE`;
+  return found.length > 0;
+}
+
 export async function createProject(name: string, needs: ThreadNeed[]) {
   try {
     return await sql.begin(async (tx) => {
       const [project] = await tx<{ id: number }[]>`
         INSERT INTO project (name, status) VALUES (${name}, 'to-do')
         RETURNING id`;
-      if (needs.length) {
-        const collectionId = await moulineId(tx);
-        const ids = await moulineByCode(tx, collectionId);
-        for (const { code, skeins } of needs) {
-          let id = ids.get(code);
-          if (!id) {
-            const [thread] = await tx<{ id: number }[]>`
-              INSERT INTO thread ${tx(newThread(code, 0, collectionId))}
-              RETURNING id`;
-            id = thread.id;
-          }
-          await tx`
-            INSERT INTO project_thread (project_id, thread_id, amount)
-            VALUES (${project.id}, ${id}, ${skeins})`;
-        }
-      }
+      await addNeeds(tx, project.id, needs);
       return project.id;
     });
   } catch (error) {
     console.error('Database Error:', error);
     throw new Error('Failed to save the project.');
+  }
+}
+
+// Returns false when the project no longer exists.
+export async function saveProjectThreads(id: number, needs: ThreadNeed[]) {
+  try {
+    return await sql.begin(async (tx) => {
+      if (!(await lockProject(tx, id))) return false;
+      await addNeeds(tx, id, needs);
+      return true;
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save the project.');
+  }
+}
+
+// Returns false when the project no longer exists.
+export async function saveProjectChanges(id: number, changes: ProjectChanges) {
+  const { name, changed, removed, added } = changes;
+  try {
+    return await sql.begin(async (tx) => {
+      if (!(await lockProject(tx, id))) return false;
+      await tx`UPDATE project SET name = ${name} WHERE id = ${id}`;
+      for (const thread of changed) {
+        await tx`
+          UPDATE project_thread SET amount = ${thread.skeins}
+          WHERE project_id = ${id} AND thread_id = ${thread.id}`;
+      }
+      if (removed.length) {
+        await tx`
+          DELETE FROM project_thread
+          WHERE project_id = ${id} AND thread_id IN ${tx(removed)}`;
+      }
+      await addNeeds(tx, id, added);
+      return true;
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to save the project.');
+  }
+}
+
+// Removes a project and its thread list. The threads themselves stay.
+export async function removeProject(id: number) {
+  try {
+    await sql.begin(async (tx) => {
+      await tx`DELETE FROM project_thread WHERE project_id = ${id}`;
+      await tx`DELETE FROM project WHERE id = ${id}`;
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to delete the project.');
   }
 }
 

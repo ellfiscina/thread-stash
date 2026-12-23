@@ -3,17 +3,24 @@
 import Link from 'next/link';
 import { useState, useTransition } from 'react';
 
-import { addProject } from '@/app/actions';
+import { addProject, addProjectThreads } from '@/app/actions';
 import Unlock from '@/components/unlock';
 import { skeinsFor } from '@/lib/calc';
 import { fabricCounts } from '@/lib/fabric-count';
 import { patternPdf } from '@/lib/pattern/export-pdf';
 import { Chart, Simplified, Swaps } from '@/lib/pattern/types';
 
+export interface SaveTarget {
+  id: number;
+  name: string;
+}
+
 interface SaveStepProps {
   chart: Chart;
   result: Simplified;
   swaps: Swaps;
+  projects: SaveTarget[];
+  projectId?: number;
   editable: boolean;
   unlockable: boolean;
 }
@@ -22,6 +29,8 @@ const SaveStep = ({
   chart,
   result,
   swaps,
+  projects,
+  projectId,
   editable,
   unlockable,
 }: SaveStepProps) => {
@@ -29,7 +38,9 @@ const SaveStep = ({
   const [name, setName] = useState('');
   const [count, setCount] = useState(14);
   const [strands, setStrands] = useState(2);
-  const [saved, setSaved] = useState<number | null>(null);
+  // An id from the list, or empty for a new project
+  const [target, setTarget] = useState(projectId ? String(projectId) : '');
+  const [saved, setSaved] = useState<SaveTarget | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, startSaving] = useTransition();
 
@@ -61,14 +72,15 @@ const SaveStep = ({
         const code = swaps[id] ?? chart.colors[id].code;
         if (code) stitches[code] = (stitches[code] ?? 0) + result.count[id];
       }
-      const answer = await addProject(
-        name,
-        Object.entries(stitches).map(([code, n]) => ({
-          code,
-          skeins: Math.ceil(skeinsFor(n, strands, count)),
-        })),
-      );
-      if (answer.ok) setSaved(answer.id!);
+      const needs = Object.entries(stitches).map(([code, n]) => ({
+        code,
+        skeins: Math.ceil(skeinsFor(n, strands, count)),
+      }));
+      const existing = projects.find(({ id }) => String(id) === target);
+      const answer = existing
+        ? await addProjectThreads(existing.id, needs)
+        : await addProject(name, needs);
+      if (answer.ok) setSaved(existing ?? { id: answer.id!, name });
       setProblem(answer.message ?? '');
     });
 
@@ -90,26 +102,56 @@ const SaveStep = ({
         <div className='panel h-100'>
           <h3>Threads as a project</h3>
           <p className='soft'>
-            Saves the name and the skeins you need. The pattern itself isn’t
+            Saves the threads and the skeins you need. The pattern itself isn’t
             saved, so keep the PDF.
           </p>
           {saved ? (
             <p className='mb-0' role='status'>
-              Saved. <Link href={`/projects/${saved}`}>Open {name}</Link>
+              Saved.{' '}
+              <Link href={`/projects/${saved.id}`}>Open {saved.name}</Link>
             </p>
           ) : editable ? (
             <form action={saveProject}>
-              <label htmlFor='project' className='form-label'>
-                Project name
-              </label>
-              <input
-                id='project'
-                className='form-control'
-                maxLength={120}
-                required
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
+              {projects.length > 0 && (
+                <>
+                  <label htmlFor='target' className='form-label'>
+                    Save to
+                  </label>
+                  <select
+                    id='target'
+                    className='form-select mb-2'
+                    value={target}
+                    onChange={(event) => setTarget(event.target.value)}
+                  >
+                    <option value=''>A new project</option>
+                    {projects.map((project) => (
+                      <option key={project.id} value={project.id}>
+                        {project.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+              {target ? (
+                <p className='soft mb-2'>
+                  Threads already on this project stay. Where the pattern uses
+                  the same one, its skeins are updated.
+                </p>
+              ) : (
+                <>
+                  <label htmlFor='project' className='form-label'>
+                    Project name
+                  </label>
+                  <input
+                    id='project'
+                    className='form-control'
+                    maxLength={120}
+                    required
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </>
+              )}
               <div className='row g-2 mt-1'>
                 <div className='col-6'>
                   <label htmlFor='cloth' className='form-label'>
@@ -145,7 +187,7 @@ const SaveStep = ({
                 </div>
               </div>
               <button className='btn btn-primary mt-3' disabled={busy}>
-                {busy ? 'Saving…' : 'Save project'}
+                {busy ? 'Saving…' : target ? 'Save threads' : 'Save project'}
               </button>
               <p className='warn-text mb-0 mt-2' role='status'>
                 {problem}
