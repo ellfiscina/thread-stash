@@ -1,5 +1,6 @@
 import { DMC, labelOf } from '@/lib/dmc';
 
+import { packPattern } from './saved-pattern';
 import { colourNow, tile } from './tile';
 import { Chart, Simplified, Swaps } from './types';
 
@@ -150,5 +151,21 @@ export const patternPdf = async (
     }
     y += Math.max(18, 12 * Math.ceil(replaced.length / 6) + 6);
   }
+  const place = new Map(list.map((id, i) => [id, i]));
+  doc.addMetadata(
+    packPattern({
+      W,
+      H,
+      ox,
+      oy,
+      blackAndWhite: chart.blackAndWhite,
+      colors: list.map((id) => ({
+        code: swaps[id] ?? colors[id].code,
+        tint: colors[id].tint,
+        symbol: colors[id].mask.toDataURL('image/png'),
+      })),
+      map: Array.from(map, (id) => place.get(id) ?? -1),
+    }),
+  );
   return doc.output('blob');
 };
