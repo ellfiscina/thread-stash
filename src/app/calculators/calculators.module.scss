@@ -1,15 +1,211 @@
 @use "../../styles/custom" as *;
 
+.fabric {
+  margin-bottom: 16px;
+
+  // The fabric menu, with its checkbox beside it where there is room
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+
+  :global(.form-label) {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  :global(.form-select) {
+    flex: 1 1 8rem;
+    max-width: 16rem;
+  }
+
+  :global(.form-check) {
+    flex: 1 1 8.5rem;
+    margin: 0 !important;
+  }
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: $page-bg;
+
+  @media (min-width: 768px) {
+    min-height: 146px;
+  }
+
+  > div:first-child {
+    flex: 1 1 8.5rem;
+    min-width: 0;
+  }
+}
+
 .answer {
+  margin: 0;
   font-family: var(--font-heading), system-ui, sans-serif;
-  font-size: clamp(1.7rem, 7vw, 2.3rem);
+  font-size: clamp(1.6rem, 6.6vw, 2.1rem);
   font-weight: 600;
+  line-height: 1.15;
   color: $primary;
-  margin: 4px 0 14px;
+}
+
+.detail {
+  margin: 6px 0 0;
+  color: $soft;
 }
 
 .fields {
+  // Two columns, or one when large text leaves too little room for two
+  --column: max(7.5rem, calc(50% - 8px));
+
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column)), 1fr));
+  column-gap: 16px;
+
+  // Labels and fields share rows with their neighbour, so they stay level when
+  // a label wraps
+  > div {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    margin-top: 16px;
+  }
+
+  :global(.form-label) {
+    align-self: end;
+  }
+}
+
+.stack > div {
+  margin-top: 16px;
+}
+
+.choice {
+  display: flex;
+  gap: 3px;
+  min-height: 46px;
+  padding: 3px;
+  border: 1px solid $line;
+  border-radius: 12px;
+
+  label {
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    border-radius: 9px;
+    cursor: pointer;
+
+    &:hover {
+      background: $primary-light;
+    }
+
+    &:has(:checked) {
+      background: $primary;
+      color: #fff;
+      font-weight: 600;
+
+      @media (forced-colors: active) {
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid $ink;
+      outline-offset: 2px;
+      z-index: 1;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.sketch {
+  flex: none;
+
+  path {
+    stroke: $primary;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  .cloth {
+    fill: $card-bg;
+    stroke: $soft;
+  }
+}
+
+.skeins {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 8px;
+  flex: none;
+
+  > * {
+    display: grid;
+    width: 30px;
+    height: 112px;
+  }
+
+  // One skein, filled from the bottom, with its two paper bands
+  span {
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1px $soft;
+    background:
+      linear-gradient(#fff, #fff) 0 20% / 100% 12% no-repeat,
+      linear-gradient(#fff, #fff) 0 80% / 100% 12% no-repeat,
+      repeating-linear-gradient(
+        97deg,
+        rgb(255 255 255 / 0.17) 0 1.5px,
+        transparent 1.5px 4px
+      ),
+      linear-gradient(to top, $primary var(--used), $primary-light var(--used));
+  }
+
+  b {
+    place-content: center;
+    font-weight: 600;
+  }
+}
+
+.many {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, 30px);
+
+  > * {
+    height: 52px;
+  }
+}
+
+// Small screens keep to the answers
+.sketch,
+.skeins {
+  @media (max-width: 767.98px) {
+    display: none;
+  }
 }
