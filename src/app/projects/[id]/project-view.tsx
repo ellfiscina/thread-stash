@@ -12,16 +12,6 @@ import StatusPicker from './status-picker';
 
 const skeins = (n: number) => `${n} ${n === 1 ? 'skein' : 'skeins'}`;
 
-// Nothing for the usual single skein, so the amounts that matter stand out.
-const amountOf = (thread: { needed: number; amount: number; short: number }) =>
-  thread.short && thread.amount
-    ? `Buy ${thread.short} more, you have ${thread.amount}`
-    : thread.short > 1
-      ? `Buy ${skeins(thread.short)}`
-      : thread.needed > 1
-        ? `Needs ${skeins(thread.needed)}`
-        : '';
-
 const ProjectView = ({ project }: { project: ProjectDetails }) => {
   const all = project.threads.map((thread) => {
     const needed = Math.max(1, thread.needed ?? 1);
@@ -45,12 +35,21 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
           {thread.code && (
             <Skein code={thread.code} size='small' owned={!thread.short} />
           )}
-          <span>
+          <span className='flex-fill'>
             <strong>{thread.label}</strong> {thread.name}
-            {amountOf(thread) && (
-              <span className='soft d-block'>{amountOf(thread)}</span>
-            )}
           </span>
+          {/* Left out for a single skein you have, which is most of them. */}
+          {(thread.short > 0 || thread.needed > 1) && (
+            <span className={thread.short ? 'warn-text fw-semibold' : 'soft'}>
+              <span aria-hidden='true'>
+                {thread.needed - thread.short}/{thread.needed}
+              </span>
+              <span className='visually-hidden'>
+                You have {thread.needed - thread.short} of{' '}
+                {skeins(thread.needed)}
+              </span>
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -87,21 +86,15 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       )}
       {buy.length > 0 && (
         <section className='mt-4'>
-          <div className='d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2'>
+          <div className='d-flex align-items-center gap-1 mb-1'>
             <h2 className='mb-0'>To buy ({buy.length})</h2>
             <CopyList
+              icon
               text={buy
                 .map((t) => `DMC ${t.label} ${t.name}: ${skeins(t.short)}`)
                 .join('\n')}
             />
           </div>
-          {!buy.every(amountOf) && (
-            <p className='soft mb-2'>
-              {buy.some(amountOf)
-                ? 'One skein each, unless it says otherwise.'
-                : 'One skein each.'}
-            </p>
-          )}
           {list(buy)}
         </section>
       )}
