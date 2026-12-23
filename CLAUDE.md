@@ -139,7 +139,7 @@ Every server action in `src/app/actions.ts` must call `isUnlocked()` before it w
 
 `/demo` shows the real screens with made-up data from `src/lib/demo/sample.ts`. It must never use the database. Changes live in React state (`demo-provider.tsx`) and reset on reload. `demo-note.tsx` says on each page what is made up.
 
-- Screens shared with the demo get their changes from `useStashActions()`, never straight from `@/app/actions`. A new action also needs a demo version; the type check fails without one.
+- Screens shared with the demo get their changes from `useStashActions()`, never straight from `@/app/actions`. A new action also needs a demo version, and a line in `stash-actions.tsx` that wraps it in `safely()` so a lost connection shows a message instead of crashing the page; the type check fails without either.
 - Links between main pages on those screens use `AppLink` or `useBase()`, so they stay inside the demo.
 
 ### Patterns Stay on the Device
@@ -277,6 +277,15 @@ Relationships:
 - **Database:** PostgreSQL accessed via the `postgres` npm package. Connection requires `POSTGRES_URL` env var with SSL.
 - **DMC colours:** compiled by MakeBead (CC BY 4.0). Keep the credit on `/simplify`.
 - **Fonts:** Gabarito and Figtree loaded via `next/font/google` in the root layout.
+
+---
+
+## Known Problems
+
+Left for later on purpose, both in `readStash` (`src/lib/pattern/stash.js`):
+
+- **Pasted lists can lose numbers.** Comma lists wrapped over three or more lines are read as a table, so only one column is kept. One odd word or number, as in `310, 3371 and 939` or `310, E168, 939`, keeps only the first number. "Replace my stash" then sets the dropped ones to 0.
+- **Some amount columns are ignored.** With a heading such as "Number of skeins" or "Total", or none, every thread imports as 1 skein, including those with 0 in stock.
 
 ---
 

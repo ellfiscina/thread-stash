@@ -1,6 +1,10 @@
 import { codeOf } from './dmc';
 import { ThreadList } from './types';
 
+// 01, 9, 310, 3371, then names such as BLANC
+export const byLabel = (a: { label: string }, b: { label: string }) =>
+  a.label.localeCompare(b.label, 'en', { numeric: true });
+
 export const isMouline = (collection: string | null) =>
   /^moulin/i.test(collection ?? '');
 

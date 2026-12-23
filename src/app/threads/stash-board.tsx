@@ -59,7 +59,10 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
     (now, change: Record<number, number>) => ({ ...now, ...change }),
   );
 
-  const text = query.trim().toLowerCase();
+  const text = query
+    .trim()
+    .toLowerCase()
+    .replace(/^dmc[\s-]*/, '');
   const groups = useMemo(
     () =>
       families
@@ -109,6 +112,11 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
     // Start at the top of the new list when the old one was scrolled.
     const top = list.current?.getBoundingClientRect().top ?? 0;
     if (top < 0) list.current?.scrollIntoView({ behavior: 'instant' });
+  };
+
+  const openThread = (id: string | number) => {
+    setMessage('');
+    setOpen(id);
   };
 
   const count =
@@ -170,7 +178,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
         </select>
       </div>
       <p className='warn-text' role='status'>
-        {message}
+        {open === null && message}
       </p>
 
       {showKinds && (
@@ -208,7 +216,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
                     key={code}
                     type='button'
                     className={styles.pick}
-                    onClick={() => setOpen(code)}
+                    onClick={() => openThread(code)}
                     aria-label={`DMC ${labelOf(code)} ${DMC[code][1]}, ${amounts[code] ? `${amounts[code]} owned` : 'not owned'}`}
                   >
                     <Skein code={code} owned={amounts[code] > 0} />
@@ -234,7 +242,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
                     key={thread.id}
                     type='button'
                     className={styles.pick}
-                    onClick={() => setOpen(thread.id)}
+                    onClick={() => openThread(thread.id)}
                     aria-label={`${collection} ${thread.number} ${nameOf(thread)}, ${amount ? `${amount} owned` : 'not owned'}`}
                   >
                     <Skein
@@ -266,9 +274,10 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
             code={open}
             name={DMC[open][1]}
             amount={amounts[open] ?? 0}
+            message={message}
             onSave={(amount) => save(open, amount)}
           >
-            <CloseColours code={open} amounts={amounts} onPick={setOpen} />
+            <CloseColours code={open} amounts={amounts} onPick={openThread} />
           </ThreadCard>
         )}
         {other && (
@@ -277,6 +286,7 @@ const StashBoard = ({ owned, others, families }: StashBoardProps) => {
             name={nameOf(other)}
             paint={paintOf(other)}
             amount={otherAmounts[other.id]}
+            message={message}
             onSave={(amount) => saveOther(other.id, amount)}
           >
             <p className='soft mb-0 mt-3'>

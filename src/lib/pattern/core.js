@@ -65,13 +65,16 @@ export function findGrid(im) {
     Y = new Float32Array(h);
   for (let i = 0; i < w * h; i++)
     g[i] = 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2];
-  for (let y = 2; y < h - 2; y++)
-    for (let x = 2; x < w - 2; x++) {
+  // paper outside the picture, so a grid that is cut off right at its edge still ends in a line
+  const v = (y, x) => (x < 0 || y < 0 || x >= w || y >= h ? 255 : g[y * w + x]);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
       const i = y * w + x;
       X[x] +=
-        Math.min(50, Math.max(0, Math.min(g[i - 2], g[i + 2]) - g[i])) / h;
+        Math.min(50, Math.max(0, Math.min(v(y, x - 2), v(y, x + 2)) - g[i])) /
+        h;
       Y[y] +=
-        Math.min(50, Math.max(0, Math.min(g[i - 2 * w], g[i + 2 * w]) - g[i])) /
+        Math.min(50, Math.max(0, Math.min(v(y - 2, x), v(y + 2, x)) - g[i])) /
         w;
     }
   const at = (R, t) => {
@@ -80,10 +83,10 @@ export function findGrid(im) {
   };
   const comb = (R, p) => {
     let b = [-1, 0];
-    for (let o = 2; o < p + 2; o += 0.5) {
+    for (let o = 0; o < p; o += 0.5) {
       let s = 0,
         n = 0;
-      for (let t = o; t < R.length - 2; t += p) {
+      for (let t = o; t < R.length; t += p) {
         s += at(R, t);
         n++;
       }
@@ -110,7 +113,7 @@ export function findGrid(im) {
       if (s > b[0]) b = [s, o, q];
     }
     const L = [];
-    for (let t = b[1]; t < R.length - 1; t += b[2]) L.push(t);
+    for (let t = b[1]; t < R.length; t += b[2]) L.push(t);
     const v = L.map((t) => at(R, t)),
       m = [...v].sort((a, b) => a - b)[v.length >> 1];
     let a = 0,

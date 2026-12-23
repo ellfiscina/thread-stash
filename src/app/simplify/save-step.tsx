@@ -37,7 +37,10 @@ const SaveStep = ({
   const [strands, setStrands] = useState(2);
   // An id from the list, or empty for a new project
   const [target, setTarget] = useState(projectId ? String(projectId) : '');
-  const [saved, setSaved] = useState<SaveTarget | null>(null);
+  const [saved, setSaved] = useState<
+    SaveTarget & { result: Simplified; swaps: Swaps }
+  >();
+  const unchanged = saved?.result === result && saved.swaps === swaps;
   const [problem, setProblem] = useState('');
   const [busy, startSaving] = useTransition();
 
@@ -77,7 +80,11 @@ const SaveStep = ({
       const answer = existing
         ? await addProjectThreads(existing.id, needs)
         : await addProject(name, needs);
-      if (answer.ok) setSaved(existing ?? { id: answer.id!, name });
+      if (answer.ok) {
+        const project = existing ?? { id: answer.id!, name };
+        setSaved({ ...project, result, swaps });
+        setName('');
+      }
       setProblem(answer.message ?? '');
     });
 
@@ -102,14 +109,15 @@ const SaveStep = ({
             Saves the threads and the skeins you need. The pattern itself isn’t
             saved, so keep the PDF.
           </p>
-          {saved ? (
-            <p className='mb-0' role='status'>
-              Saved.{' '}
+          {saved && (
+            <p className={unchanged ? 'mb-0' : 'mb-2'} role='status'>
+              {unchanged ? 'Saved.' : 'You saved an earlier version.'}{' '}
               <AppLink href={`/projects/${saved.id}`}>
                 Open {saved.name}
               </AppLink>
             </p>
-          ) : (
+          )}
+          {!unchanged && (
             <form action={saveProject}>
               {projects.length > 0 && (
                 <>
