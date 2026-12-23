@@ -14,7 +14,7 @@ import {
   saveProjectThreads,
   saveThreadAmount,
 } from '@/lib/data';
-import { codeOf } from '@/lib/dmc';
+import { codeOf, collectionOf } from '@/lib/dmc';
 import { projectStatuses } from '@/lib/project-status';
 import {
   ActionResult,
@@ -95,7 +95,7 @@ export async function setMoulineAmounts(
   if (!['set', 'add', 'replace'].includes(mode)) return failed;
   const clean: Record<string, number> = {};
   for (const [number, amount] of Object.entries(amounts).slice(0, 1000)) {
-    const code = codeOf(number);
+    const code = codeOf(number) ?? (collectionOf(number) && number);
     if (code) clean[code] = cleanAmount(amount);
   }
   if (mode === 'replace' && !Object.keys(clean).length) return failed;

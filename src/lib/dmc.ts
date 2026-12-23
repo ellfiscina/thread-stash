@@ -16,6 +16,21 @@ export const codeOf = (text: string): string | null => {
   return DMC[code] ? code : null;
 };
 
+// DMC ranges that an import can save next to stranded cotton, by the name of
+// their collection. Their numbers never clash with the table above.
+export const LIGHT_EFFECTS = 'Light Effects';
+export const SATIN = 'Mouliné Satin';
+export const VARIEGATED = 'Variegated';
+
+// The collection of a number outside the table: "E168" is Light Effects,
+// "S367" is satin. Only variegated thread has bare numbers, such as "90".
+export const collectionOf = (number: string): string | null => {
+  if (/^E\d{2,4}$/.test(number)) return LIGHT_EFFECTS;
+  if (/^S\d{2,4}$/.test(number)) return SATIN;
+  if (/^[1-9]\d{1,2}$/.test(number) && !DMC[number]) return VARIEGATED;
+  return null;
+};
+
 // Single digits are printed with a leading zero on the skein.
 export const labelOf = (code: string) =>
   /^\d$/.test(code) ? `0${code}` : code;

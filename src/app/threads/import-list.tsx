@@ -10,10 +10,20 @@ import { SaveMode } from '@/lib/types';
 
 interface Found {
   own: Record<string, number>;
+  special: Record<string, number>;
   none: number;
   other: number;
   unknown: string[];
 }
+
+// Whole skeins, at least one of every thread on the list
+const wholeSkeins = ({ own, special }: Found) => {
+  const amounts: Record<string, number> = {};
+  for (const [code, n] of Object.entries({ ...own, ...special })) {
+    amounts[code] = Math.max(1, Math.round(n));
+  }
+  return amounts;
+};
 
 interface ImportListProps {
   count: number;
@@ -28,7 +38,7 @@ const ImportList = ({ count, onDone }: ImportListProps) => {
 
   const take = (list: string) => {
     const result = readStash(list) as unknown as Found;
-    const size = Object.keys(result.own).length;
+    const size = Object.keys(wholeSkeins(result)).length;
     setFound(size ? result : null);
     setMessage(size ? '' : 'No DMC numbers found. Try a CSV or text export.');
   };
@@ -48,26 +58,26 @@ const ImportList = ({ count, onDone }: ImportListProps) => {
 
   const save = (mode: SaveMode) =>
     startSaving(async () => {
-      const amounts: Record<string, number> = {};
-      for (const [code, n] of Object.entries(found!.own)) {
-        amounts[code] = Math.max(1, Math.round(n));
-      }
-      const result = await setMoulineAmounts(amounts, mode);
+      const result = await setMoulineAmounts(wholeSkeins(found!), mode);
       if (result.ok) onDone();
       else setMessage(result.message ?? '');
     });
 
   if (found) {
-    const codes = Object.keys(found.own);
+    const amounts = wholeSkeins(found);
+    const codes = Object.keys(amounts);
+    const skeins = Object.values(amounts).reduce((sum, n) => sum + n, 0);
     const left = [
       found.none && `${found.none} with no stock`,
-      found.other && `${found.other} that aren’t DMC stranded cotton`,
+      found.other &&
+        `${found.other} in kinds of thread the stash doesn’t import`,
       found.unknown.length && `${found.unknown.length} unknown numbers`,
     ].filter(Boolean);
     return (
       <>
         <h2>
-          {codes.length} {codes.length === 1 ? 'colour' : 'colours'} found
+          {codes.length} {codes.length === 1 ? 'colour' : 'colours'} found,{' '}
+          {skeins} {skeins === 1 ? 'skein' : 'skeins'}
         </h2>
         <p>
           {codes.slice(0, 14).map(labelOf).join(', ')}

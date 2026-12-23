@@ -270,7 +270,7 @@ Relationships:
 
 ## Things That Don't Exist (Yet)
 
-- No component or browser tests (`tests/` covers database writes only)
+- No component or browser tests (`tests/` covers list reading and database writes only)
 - No CI/CD pipeline configuration
 - No user accounts (one shared passcode protects editing)
 - No API routes (reads use RSC, changes use server actions)

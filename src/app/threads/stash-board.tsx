@@ -67,7 +67,10 @@ const StashBoard = ({
         .filter((family) => family.codes.length),
     [families, amounts, show, text],
   );
-  const count = Object.values(amounts).filter((n) => n > 0).length;
+  const count =
+    Object.values(amounts).filter((n) => n > 0).length +
+    others.flatMap(({ items }) => items).filter(({ amount }) => amount > 0)
+      .length;
 
   const save = (code: string, amount: number) =>
     startSaving(async () => {

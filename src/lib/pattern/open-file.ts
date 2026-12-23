@@ -1,5 +1,5 @@
 import { boldPhase, findGrid, readChart } from './core';
-import { glyphs, maskFrom, readPdf, words } from './pdf-read';
+import { glyphs, maskFrom, readPdf, textOf, words } from './pdf-read';
 import { Chart } from './types';
 
 // Everything here runs in the browser. Files are never sent anywhere.
@@ -149,15 +149,7 @@ export const readListFile = async (file: Blob) => {
     }).promise;
     let text = '';
     for (let page = 1; page <= doc.numPages; page++) {
-      const found = words(
-        await glyphs(await doc.getPage(page), pdf.OPS),
-      ) as unknown as { t: string; y: number }[];
-      let line: number | null = null;
-      for (const word of found) {
-        if (line !== null) text += Math.abs(word.y - line) > 2 ? '\n' : '\t';
-        text += word.t;
-        line = word.y;
-      }
+      text += textOf(words(await glyphs(await doc.getPage(page), pdf.OPS)));
       text += '\n';
     }
     return text;

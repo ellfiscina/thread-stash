@@ -85,3 +85,30 @@ test('set: overwrites one thread, as the + and − buttons do', async () => {
   assert.equal(now['310'], 4);
   assert.equal(now['939'], 2);
 });
+
+test('threads outside stranded cotton go to their own collections', async () => {
+  await save({ '310': 1, '90': 1, E168: 2, S367: 1 }, 'replace');
+  await save({ E168: 1 }, 'add');
+  const rows = await sql<{ number: string; amount: number; name: string }[]>`
+    SELECT t.number, t.amount, c.name
+    FROM thread t JOIN collection c ON c.id = t.collection_id
+    WHERE t.number IN ('90', 'E168', 'S367') ORDER BY t.number`;
+  assert.deepEqual(
+    rows.map((row) => [row.number, row.amount, row.name]),
+    [
+      ['90', 1, 'Variegated'],
+      ['E168', 3, 'Light Effects'],
+      ['S367', 1, 'Mouliné Satin'],
+    ],
+  );
+});
+
+test('replace: clears only the collections on the list', async () => {
+  await save({ E168: 2, E321: 1, S367: 1 }, 'set');
+  await save({ '310': 1, E321: 4 }, 'replace');
+  const now = await stock();
+  assert.equal(now.E168, 0);
+  assert.equal(now.E321, 4);
+  assert.equal(now.S367, 1);
+  assert.equal(now.C310, 4);
+});
