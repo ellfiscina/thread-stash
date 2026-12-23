@@ -20,6 +20,7 @@ export interface Chart {
   map: Int16Array;
   colors: Colour[];
   // Columns and rows before the first one, so line numbers match the original
+  // Below zero when the original counts outwards from its middle
   ox: number;
   oy: number;
   blackAndWhite?: boolean;

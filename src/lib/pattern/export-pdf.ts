@@ -90,7 +90,7 @@ export const patternPdf = async (
         doc.setLineWidth(bold ? 1 : 0.25);
         doc.line(at, TOP, at, TOP + height);
         if (bold && x + ox) {
-          doc.text(String(x + ox), at, TOP - 5, { align: 'center' });
+          doc.text(String(Math.abs(x + ox)), at, TOP - 5, { align: 'center' });
         }
       }
       for (let y = y0; y <= y1; y++) {
@@ -100,12 +100,19 @@ export const patternPdf = async (
         doc.setLineWidth(bold ? 1 : 0.25);
         doc.line(LEFT, at, LEFT + width, at);
         if (bold && y + oy) {
-          doc.text(String(y + oy), LEFT - 4, at + 3, { align: 'right' });
+          doc.text(String(Math.abs(y + oy)), LEFT - 4, at + 3, {
+            align: 'right',
+          });
         }
       }
       const foot = TOP + ROWS * CELL + 22;
+      // Numbers that count outwards from the middle say it better than a range
+      const span =
+        ox < 0 || oy < 0
+          ? ''
+          : `Columns ${x0 + ox + 1}-${x1 + ox}, rows ${y0 + oy + 1}-${y1 + oy}. `;
       doc.text(
-        `Columns ${x0 + ox + 1}-${x1 + ox}, rows ${y0 + oy + 1}-${y1 + oy}. The last ${SHARED} rows and columns repeat on the next page.`,
+        `${span}The last ${SHARED} rows and columns repeat on the next page.`,
         LEFT,
         foot,
       );

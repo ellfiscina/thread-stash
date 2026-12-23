@@ -155,6 +155,9 @@ export function textOf(W) {
   }
   return text;
 }
+// a font's name without its weight, or the letters a PDF puts first when it holds only part of the font
+export const plainFont = (name) =>
+  name.replace(/^[A-Z]{6}\+/, '').replace(/[,-]?(bold|regular)(mt)?$/i, '');
 const mode = (a, q) => {
   const m = new Map();
   for (const v of a) {
@@ -174,7 +177,18 @@ const mode = (a, q) => {
   return [v.reduce((s, x) => s + x, 0) / v.length, bn / a.length];
 };
 // the even square lattice that a chart's symbols sit on
-function lattice(G) {
+export function lattice(all, W) {
+  // a row number beside the chart can fall on the lattice too, but its digits stand closer together than stitches
+  const L = find(all);
+  if (!L) return null;
+  const close = new Set();
+  for (const w of W)
+    for (let i = 1; i < w.g.length; i++)
+      if (w.g[i].x - w.g[i - 1].x < L.px * 0.75)
+        close.add(w.g[i]).add(w.g[i - 1]);
+  return { ...L, G: L.G.filter((g) => !close.has(g)) };
+}
+function find(G) {
   if (G.length < 150) return null;
   const bs = new Map();
   for (const g of G) {
@@ -274,7 +288,7 @@ function lattice(G) {
   return null;
 }
 const g0 = (A) => A.reduce((s, g) => s + g.w, 0) / A.length;
-function numbering(L, W) {
+export function numbering(L, W) {
   // the printed 10, 20, 30… say which column and row this page starts at
   const gi = L.G.map((g) => g.i),
     gj = L.G.map((g) => g.j),
@@ -291,12 +305,18 @@ function numbering(L, W) {
       q: ((w.x + w.r) / 2 - L.x0) / L.px,
       r: (w.y + w.s * 0.35 - L.y0) / L.py,
     }));
+  // Numbers count from the first row or column, or outwards from the middle. Those before the middle
+  // are then taken as negative, so every page lands in the same place either way.
+  let middle = false;
   const vote = (A, sgn) => {
     const m = new Map();
-    for (const [n, q] of A)
+    for (const [n, q] of A.flatMap(([n, q]) => [
+      [n, q],
+      [-n, q],
+    ]))
       for (const [st, v] of [
         ['line', n - sgn * (q + 0.5 * sgn) - 0.0],
-        ['cell', n - 1 - sgn * q],
+        ['cell', (n > 0 ? n - 1 : n) - sgn * q],
       ]) {
         if (Math.abs(v - Math.round(v)) > 0.3) continue;
         const k = st + Math.round(v);
@@ -309,6 +329,7 @@ function numbering(L, W) {
     const b = [...m.values()].sort(
       (a, b) => b.s.size - a.s.size || a.e / a.n - b.e / b.n,
     )[0];
+    if (b && Math.min(...b.s) < 0) middle = true;
     return b && b.s.size > 1 ? b.v : null;
   };
   // labels of one axis share a line: columns share y, rows share x
@@ -328,7 +349,7 @@ function numbering(L, W) {
       .filter((a) => a.every((v) => v.q < i0 - 0.4 || v.q > i1 + 0.4))
       .flat()
       .map((v) => [v.n, v.r]);
-  return { ci: vote(cols, 1), rj: vote(rows, -1), i0, i1, j0, j1 };
+  return { ci: vote(cols, 1), rj: vote(rows, -1), i0, i1, j0, j1, middle };
 }
 export async function readPdf(lib, data, tell, StandardFontDataFactory) {
   const doc = await lib.getDocument({
@@ -345,7 +366,7 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
     const page = await doc.getPage(n),
       G = await glyphs(page, lib.OPS),
       W = words(G),
-      L = lattice(G);
+      L = lattice(G, W);
     P.push({ n, page, G, W, L, ax: L && numbering(L, W) });
   }
   const charts = P.filter((p) => p.L);
@@ -406,13 +427,14 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
     };
   }
   const ids = new Map(),
-    at = new Map();
+    at = new Map(),
+    middle = !alone && placed.some((p) => p.ax.middle);
   let clash = 0;
   for (const p of placed)
     for (const g of p.L.G) {
       const c = g.i + p.ax.ci,
         r = p.ax.rj - g.j;
-      if (c < 0 || r < 0) continue;
+      if (!middle && (c < 0 || r < 0)) continue;
       if (!ids.has(g.id)) ids.set(g.id, { id: g.id, f: g.f, n: 0, p, g });
       const k = r + ',' + c;
       if (at.has(k)) {
@@ -422,10 +444,10 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
       at.set(k, { g, r, c });
       ids.get(g.id).n++;
     }
-  let r0 = 1e9,
-    c0 = 1e9,
-    r1 = 0,
-    c1 = 0;
+  let r0 = Infinity,
+    c0 = Infinity,
+    r1 = -Infinity,
+    c1 = -Infinity;
   for (const v of at.values()) {
     r0 = Math.min(r0, v.r);
     r1 = Math.max(r1, v.r);
@@ -438,6 +460,17 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
     ix = new Map(colors.map((c, i) => [c.id, i])),
     map = new Int16Array(W * H).fill(-1);
   for (const v of at.values()) map[(v.r - r0) * W + v.c - c0] = ix.get(v.g.id);
+  // some keys print the chart's bold symbols in the font's regular weight, which is another font to the PDF
+  const plain = (g, p) => {
+      const font = p.page.commonObjs.has(g.f) && p.page.commonObjs.get(g.f);
+      return plainFont(font?.name || g.f) + g.id.slice(g.f.length);
+    },
+    alike = new Map();
+  for (const c of colors) {
+    const k = plain(c.g, c.p);
+    alike.set(k, alike.has(k) ? null : c.id);
+  }
+  const symbolOf = (g, p) => (ix.has(g.id) ? g.id : alike.get(plain(g, p)));
   // the key: a chart symbol standing alone, with a DMC number on the same line
   const cand = [];
   for (const p of P) {
@@ -464,7 +497,9 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
         });
     });
     for (const w of p.W) {
-      if (w.g.length !== 1 || own.has(w.g[0]) || !ix.has(w.g[0].id)) continue;
+      if (w.g.length !== 1 || own.has(w.g[0])) continue;
+      const id = symbolOf(w.g[0], p);
+      if (!id) continue;
       const mid = w.y + w.s * 0.35;
       for (const n of nums) {
         if (n.w === w) continue;
@@ -476,7 +511,7 @@ export async function readPdf(lib, data, tell, StandardFontDataFactory) {
         cand.push({
           a: n.w.x - w.x,
           b: n.w.r - w.x,
-          id: w.g[0].id,
+          id,
           code: n.code,
           dx,
           dy,

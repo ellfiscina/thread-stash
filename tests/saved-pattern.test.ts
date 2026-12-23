@@ -25,6 +25,8 @@ const file = (text: string) =>
 
 test('a pattern comes back out of a PDF as it went in', () => {
   assert.deepEqual(unpackPattern(file(packPattern(pattern))), pattern);
+  const fromMiddle = { ...pattern, ox: -2, oy: -1 };
+  assert.deepEqual(unpackPattern(file(packPattern(fromMiddle))), fromMiddle);
 });
 
 test('a PDF without one, or with a damaged one, is left to the reader', () => {

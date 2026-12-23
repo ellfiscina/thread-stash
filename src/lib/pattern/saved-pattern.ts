@@ -50,7 +50,8 @@ export const packPattern = ({ map, ...rest }: SavedPattern) =>
 
 const isSize = (n: unknown) =>
   Number.isInteger(n) && Number(n) > 0 && Number(n) <= LONGEST;
-const isStart = (n: unknown) => Number.isInteger(n) && Number(n) >= 0;
+const isStart = (n: unknown) =>
+  Number.isInteger(n) && Math.abs(Number(n)) <= LONGEST;
 const isTint = (tint: unknown) =>
   Array.isArray(tint) && tint.length === 3 && tint.every(Number.isFinite);
 
