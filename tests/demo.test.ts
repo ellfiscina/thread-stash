@@ -10,7 +10,7 @@ import {
   withProjectChanges,
 } from '@/lib/demo/store';
 import { projectStatuses } from '@/lib/project-status';
-import { ownedMouline } from '@/lib/utils';
+import { byLabel, ownedMouline } from '@/lib/utils';
 
 test('the sample shows threads to buy, a full project and an empty one', () => {
   const list = projectSummaries(sampleData());
@@ -89,5 +89,16 @@ test('a new project can be edited', () => {
       ['3705', 5],
       ['321', 1],
     ],
+  );
+});
+
+test('project threads are listed by number, then by name', () => {
+  const labels = ['3371', 'BLANC', '310', '01', '939'];
+  assert.deepEqual(
+    labels
+      .map((label) => ({ label }))
+      .sort(byLabel)
+      .map(({ label }) => label),
+    ['01', '310', '939', '3371', 'BLANC'],
   );
 });

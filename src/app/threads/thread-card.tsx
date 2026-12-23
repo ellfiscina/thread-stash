@@ -8,6 +8,8 @@ interface ThreadCardProps {
   name: string;
   paint?: string;
   amount: number;
+  // Why the last change didn't save
+  message: string;
   onSave: (amount: number) => void;
   children?: React.ReactNode;
 }
@@ -17,6 +19,7 @@ const ThreadCard = ({
   name,
   paint,
   amount,
+  message,
   onSave,
   children,
 }: ThreadCardProps) => (
@@ -47,6 +50,9 @@ const ThreadCard = ({
         +
       </button>
     </div>
+    <p className='warn-text mb-0' role='status'>
+      {message}
+    </p>
     {children}
   </>
 );

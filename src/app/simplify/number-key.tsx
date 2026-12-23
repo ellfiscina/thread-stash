@@ -68,7 +68,8 @@ const NumberKey = ({ chart, missing, onChange }: NumberKeyProps) => (
     <div className={styles.key}>
       {chart.colors.map((colour) => (
         <Field
-          key={colour.id}
+          // Starts over when the number changes from outside the box
+          key={`${colour.id}-${colour.code}`}
           colour={colour}
           onChange={(code) => onChange(colour.id, code)}
         />

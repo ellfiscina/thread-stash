@@ -6,8 +6,11 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { unlockStash } from '@/app/actions';
+import { safely } from '@/lib/safely';
 
 import Sheet from './sheet';
+
+const tryPasscode = safely(unlockStash);
 
 interface UnlockProps {
   // False when the site has no passcode set yet
@@ -36,7 +39,7 @@ const PasscodeForm = () => {
 
   const unlock = (form: FormData) =>
     startChecking(async () => {
-      const result = await unlockStash(form);
+      const result = await tryPasscode(form);
       if (result.ok) router.push(realPage(pathname));
       else setMessage(result.message ?? '');
     });

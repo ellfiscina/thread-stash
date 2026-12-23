@@ -45,7 +45,8 @@ const ThreadsStep = ({
   onKeep,
 }: ThreadsStepProps) => {
   const [limit, setLimit] = useState(5);
-  const [message, setMessage] = useState('');
+  // What "Replace them" did, shown until the replacements change
+  const [done, setDone] = useState<{ text: string; swaps: Swaps }>();
   const pairs = useMemo(() => closestPairs(chart, 8), [chart]);
   const mine = Object.keys(owned);
   const { colors } = chart;
@@ -69,13 +70,15 @@ const ThreadsStep = ({
     for (const id of missing) {
       if (found[colors[id].code!]) next[id] = found[colors[id].code!];
     }
-    const done = Object.keys(next).length;
+    const n = Object.keys(next).length;
     onSwaps(next);
-    setMessage(
-      done === missing.length
-        ? `All ${done} replaced. Compare the real skeins before you start.`
-        : `${done} replaced. Nothing you own is close enough for the other ${missing.length - done}.`,
-    );
+    setDone({
+      swaps: next,
+      text:
+        n === missing.length
+          ? `All ${n} replaced. Compare the real skeins before you start.`
+          : `${n} replaced. Nothing you own is close enough for the other ${missing.length - n}.`,
+    });
   };
 
   return (
@@ -124,10 +127,7 @@ const ThreadsStep = ({
               <button
                 type='button'
                 className='btn btn-quiet'
-                onClick={() => {
-                  onSwaps({});
-                  setMessage('');
-                }}
+                onClick={() => onSwaps({})}
               >
                 Undo
               </button>
@@ -141,7 +141,7 @@ const ThreadsStep = ({
             )}
           </div>
           <p className='mb-0 mt-2' role='status'>
-            {message}
+            {done?.swaps === swaps && done.text}
           </p>
         </div>
       )}

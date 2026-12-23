@@ -3,6 +3,7 @@ import CopyList from '@/components/copy-list';
 import Skein from '@/components/skein';
 import { codeOf, labelOf } from '@/lib/dmc';
 import { ProjectDetails } from '@/lib/types';
+import { byLabel } from '@/lib/utils';
 
 import styles from '../projects.module.scss';
 import DeleteProject from './delete-project';
@@ -12,7 +13,7 @@ import StatusPicker from './status-picker';
 const skeins = (n: number) => `${n} ${n === 1 ? 'skein' : 'skeins'}`;
 
 const ProjectView = ({ project }: { project: ProjectDetails }) => {
-  const threads = project.threads.map((thread) => {
+  const all = project.threads.map((thread) => {
     const needed = Math.max(1, thread.needed ?? 1);
     const code = codeOf(thread.number);
     return {
@@ -23,6 +24,7 @@ const ProjectView = ({ project }: { project: ProjectDetails }) => {
       label: code ? labelOf(code) : thread.number,
     };
   });
+  const threads = all.sort(byLabel);
   const buy = threads.filter((thread) => thread.short);
   const have = threads.filter((thread) => !thread.short);
 

@@ -16,6 +16,9 @@ interface SheetProps {
 // Slides up from the bottom on a phone, sits in the middle on a wide screen.
 const Sheet = ({ open, title, onClose, children }: SheetProps) => {
   const ref = useRef<HTMLDialogElement>(null);
+  // Selecting text can end outside the sheet. Only a press that also started
+  // there is meant to close it.
+  const pressedOutside = useRef(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -29,7 +32,12 @@ const Sheet = ({ open, title, onClose, children }: SheetProps) => {
       className={styles.sheet}
       aria-label={title}
       onClose={onClose}
-      onClick={(event) => event.target === ref.current && onClose()}
+      onPointerDown={(event) => {
+        pressedOutside.current = event.target === ref.current;
+      }}
+      onClick={(event) =>
+        pressedOutside.current && event.target === ref.current && onClose()
+      }
     >
       <div className={styles.body}>
         <button
