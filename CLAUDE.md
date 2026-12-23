@@ -47,9 +47,9 @@ src/
 │   ├── projects/             # Project list, new project, [id] detail with edit and delete
 │   ├── simplify/             # Pattern simplifier (runs in the browser)
 │   └── calculators/          # Fabric and floss calculators
-├── components/               # Nav, Sheet, Skein, Unlock, CopyList
+├── components/               # Nav, Sheet, Skein, Locked, Unlock, CopyList
 ├── lib/
-│   ├── access.ts             # Passcode check for editing
+│   ├── access.ts             # Passcode check for everything in the database
 │   ├── data.ts               # All database queries
 │   ├── types.ts              # Domain interfaces
 │   ├── dmc.ts, dmc-colors.json  # DMC numbers, names, approximate colours
@@ -79,7 +79,7 @@ STASH_PASSCODE=a-passcode-you-choose
 
 The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'require'`), so a remote connection is expected by default.
 
-`STASH_PASSCODE` turns on editing. Without it the app is read-only.
+`STASH_PASSCODE` unlocks everything that uses the database. Without it `/threads` and `/projects` stay locked for everyone. `/simplify` and `/calculators` are public.
 
 ### Common Commands
 
@@ -126,9 +126,11 @@ export async function fetchThreads() {
 - Use generic type parameters (e.g., `sql<ThreadList[]>`) to get typed results.
 - Only call data functions from server components.
 
-### Changing Data
+### Private Data
 
-Anyone can open the site, so every server action in `src/app/actions.ts` must call `canEdit()` before it writes, and must clean its input. Functions in `data.ts` that write are only called from there.
+Anyone can open the site, but the database is private. Every function in `data.ts` that reads must call `requireUnlocked()` first. A page that reads must check `isUnlocked()` before it does, and show `<Locked>` or leave the data out (as `/simplify` does).
+
+Every server action in `src/app/actions.ts` must call `isUnlocked()` before it writes, and must clean its input. Functions in `data.ts` that write are only called from there.
 
 ### Patterns Stay on the Device
 
@@ -270,8 +272,8 @@ Relationships:
 
 ## Things That Don't Exist (Yet)
 
-- No component or browser tests (`tests/` covers list reading and database writes only)
+- No component or browser tests (`tests/` covers reading a list, saving a stash and the lock on reading only)
 - No CI/CD pipeline configuration
-- No user accounts (one shared passcode protects editing)
+- No user accounts (one shared passcode protects the database)
 - No API routes (reads use RSC, changes use server actions)
 - No global state management library

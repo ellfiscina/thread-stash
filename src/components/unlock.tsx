@@ -2,21 +2,21 @@
 
 import { useActionState } from 'react';
 
-import { unlockEditing } from '@/app/actions';
+import { unlockStash } from '@/app/actions';
 
 interface UnlockProps {
   ready: boolean;
   what: string;
 }
 
-// Shown in place of an editing control until the passcode has been given once.
+// Shown in place of anything private until the passcode has been given once.
 const Unlock = ({ ready, what }: UnlockProps) => {
-  const [result, action, pending] = useActionState(unlockEditing, null);
+  const [result, action, pending] = useActionState(unlockStash, null);
 
   if (!ready) {
     return (
       <p className='soft mb-0'>
-        Editing is off. Add a <code>STASH_PASSCODE</code> environment variable
+        This is locked. Add a <code>STASH_PASSCODE</code> environment variable
         in Vercel to {what}.
       </p>
     );

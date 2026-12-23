@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 
+import { isUnlocked } from './access';
 import { codeOf, collectionOf, DMC, hexOf } from './dmc';
 import {
   ProjectChanges,
@@ -15,7 +16,15 @@ export const MAX_SKEINS = 999;
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
+// ── Reading. These check access themselves, so no page can show the data by
+// forgetting to. A page checks first too, to show the passcode form instead. ──
+
+async function requireUnlocked() {
+  if (!(await isUnlocked())) throw new Error('The database is locked.');
+}
+
 export async function fetchThreads() {
+  await requireUnlocked();
   try {
     return await sql<ThreadList[]>`
       SELECT t.*, c.name AS collection
@@ -29,6 +38,7 @@ export async function fetchThreads() {
 }
 
 export async function fetchProjects() {
+  await requireUnlocked();
   try {
     return await sql<ProjectSummary[]>`
       SELECT p.id, p.name, p.status, p.created_at,
@@ -48,6 +58,7 @@ export async function fetchProjects() {
 }
 
 export async function getProject(id: number) {
+  await requireUnlocked();
   try {
     const data = await sql<ProjectDetails[]>`
       SELECT p.*,

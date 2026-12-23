@@ -51,7 +51,7 @@ interface SimplifierProps {
   projects: SaveTarget[];
   // The project this pattern was opened for
   projectId?: number;
-  editable: boolean;
+  unlocked: boolean;
   unlockable: boolean;
 }
 
@@ -61,7 +61,7 @@ const Simplifier = ({
   owned,
   projects,
   projectId,
-  editable,
+  unlocked,
   unlockable,
 }: SimplifierProps) => {
   const [source, setSource] = useState<Chart | null>(null);
@@ -387,6 +387,7 @@ const Simplifier = ({
           chart={chart}
           result={result}
           owned={owned}
+          unlocked={unlocked}
           swaps={swaps}
           kept={kept}
           onSwaps={setSwaps}
@@ -397,13 +398,13 @@ const Simplifier = ({
       <section className={styles.step}>
         <h2>3. Save your new pattern</h2>
         <SaveStep
-          key={fileId}
+          key={`${fileId}-${unlocked}`}
           chart={chart}
           result={result}
           swaps={swaps}
           projects={projects}
           projectId={projectId}
-          editable={editable}
+          unlocked={unlocked}
           unlockable={unlockable}
         />
       </section>

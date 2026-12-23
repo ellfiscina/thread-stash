@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
-import { canEdit, hasPasscode } from '@/lib/access';
+import Locked from '@/components/locked';
+import { isUnlocked } from '@/lib/access';
 import { fetchProjects } from '@/lib/data';
 import { projectStatuses } from '@/lib/project-status';
 
@@ -10,6 +11,8 @@ import styles from './projects.module.scss';
 export const dynamic = 'force-dynamic';
 
 const Projects = async () => {
+  if (!(await isUnlocked())) return <Locked title='Projects' />;
+
   const projects = await fetchProjects();
   const known = Object.keys(projectStatuses);
   const groups = [
@@ -32,7 +35,7 @@ const Projects = async () => {
         See which threads each project still needs. A pattern you simplify can
         be saved here as a project.
       </p>
-      <NewProject editable={await canEdit()} unlockable={hasPasscode()} />
+      <NewProject />
       {groups.map(({ status, label, items }) => (
         <section key={status} className='mt-4'>
           <h2>{label}</h2>
