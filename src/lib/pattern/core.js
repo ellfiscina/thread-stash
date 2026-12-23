@@ -77,17 +77,22 @@ export function findGrid(im) {
         Math.min(50, Math.max(0, Math.min(v(y - 2, x), v(y + 2, x)) - g[i])) /
         w;
     }
-  const at = (R, t) => {
-    const i = Math.round(t);
-    return Math.max(R[i - 1] || 0, R[i] || 0, R[i + 1] || 0);
-  };
+  // a line counts from one pixel away too; worked out once, because comb() asks millions of times
+  const wide = (R) =>
+      R.map((v, i) => Math.max(R[i - 1] || 0, v, R[i + 1] || 0)),
+    near = new Map([
+      [X, wide(X)],
+      [Y, wide(Y)],
+    ]);
   const comb = (R, p) => {
+    const A = near.get(R),
+      last = R.length - 1;
     let b = [-1, 0];
     for (let o = 0; o < p; o += 0.5) {
       let s = 0,
         n = 0;
       for (let t = o; t < R.length; t += p) {
-        s += at(R, t);
+        s += A[Math.min(last, Math.round(t))];
         n++;
       }
       if (s / n > b[0]) b = [s / n, o];
@@ -97,6 +102,7 @@ export function findGrid(im) {
   const S = [];
   for (let p = 8; p < Math.min(90, w / 5, h / 5); p *= 1 + 0.9 / Math.max(w, h))
     S.push([p, comb(X, p)[0] + comb(Y, p)[0]]);
+  if (!S.length) return { xs: [], ys: [], p: 0 }; // too small for a chart
   const top = Math.max(...S.map((s) => s[1]));
   let i = S.findIndex((s) => s[1] > 0.72 * top);
   let p = S[i][0],
@@ -113,15 +119,20 @@ export function findGrid(im) {
       if (s > b[0]) b = [s, o, q];
     }
     const L = [];
-    for (let t = b[1]; t < R.length; t += b[2]) L.push(t);
-    const v = L.map((t) => at(R, t)),
+    // the first and last line can come out a pixel past the edge of the picture
+    const edge = R.length - 1,
+      on = (t) => Math.min(edge, Math.max(0, Math.round(t)));
+    if (b[1] - b[2] > -1.5) L.push(b[1] - b[2]);
+    for (let t = b[1]; t < edge + 1.5; t += b[2]) L.push(t);
+    const A = near.get(R),
+      v = L.map((t) => A[on(t)]),
       m = [...v].sort((a, b) => a - b)[v.length >> 1];
     let a = 0,
       z = L.length - 1;
     while (a < z && (v[a] < 0.3 * m || v[a + 1] < 0.3 * m)) a++;
     while (z > a && (v[z] < 0.3 * m || v[z - 1] < 0.3 * m)) z--;
     return L.slice(a, z + 1).map((t) => {
-      let k = Math.round(t),
+      let k = on(t),
         r = k;
       for (const j of [k - 1, k + 1]) if ((R[j] || 0) > (R[r] || 0)) r = j;
       return r;
@@ -248,27 +259,43 @@ export function readChart(im, grid) {
           lo > 238 && hi - lo < 12 && Math.max(...rgb) - Math.min(...rgb) < 12,
       });
     }
+  // how different two squares' symbols are, or 9 when that is more than lim: most pairs are, and stopping early saves seconds
   const gd = (a, b, lim) => {
+    const n = (N - 2) ** 2,
+      e = Math.max(12, a.e, b.e),
+      stop = (lim * e) ** 2 * n * 1.001;
     let m = 9;
     for (let dy = -1; dy < 2; dy++)
       for (let dx = -1; dx < 2; dx++) {
-        let s = 0,
-          n = 0;
-        for (let y = 1; y < N - 1; y++)
+        let s = 0;
+        for (let y = 1; y < N - 1 && s <= stop; y++)
           for (let x = 1; x < N - 1; x++) {
-            s += (a.g[y * N + x] - b.g[(y + dy) * N + x + dx]) ** 2;
-            n++;
+            const d = a.g[y * N + x] - b.g[(y + dy) * N + x + dx];
+            s += d * d;
           }
-        m = Math.min(m, Math.sqrt(s / n) / Math.max(12, a.e, b.e));
+        if (s <= stop) m = Math.min(m, Math.sqrt(s / n) / e);
       }
     return m;
   };
   const LIM = 0.55;
+  // printed colours repeat, so each pair is compared once
+  const seen = new Map(),
+    whole = ([r, g, b]) => (r << 16) | (g << 8) | b;
+  const apart = (a, b) => {
+    const k = whole(a.rgb) * 2 ** 24 + whole(b.rgb);
+    let c = seen.get(k);
+    if (c === undefined) {
+      if (seen.size > 2e5) seen.clear();
+      seen.set(k, (c = dE(a.lab, b.lab)));
+    }
+    return c;
+  };
   const cost = (a, k) => {
-    const c = dE(a.lab, k.lab);
+    const c = apart(a, k);
     if (c > 9) return 99;
-    const s = gd(a, k);
-    return s > (c < 2 ? LB : LIM) ? 99 : c / 9 + s;
+    const lim = c < 2 ? LB : LIM,
+      s = gd(a, k, lim);
+    return s > lim ? 99 : c / 9 + s;
   };
   // same picture inside the square, whatever the edge reading said
   const lum = (k) => 0.3 * k.rgb[0] + 0.59 * k.rgb[1] + 0.11 * k.rgb[2];
@@ -292,7 +319,10 @@ export function readChart(im, grid) {
     const c = dE(a.lab, b.lab);
     if (c > 32) return false;
     const s = same(a, b);
-    if ((c < 18 && Math.min(gd(a, b), s) < 0.33) || (c < 1.2 && gd(a, b) < GT))
+    if (
+      (c < 18 && Math.min(gd(a, b, GT), s) < 0.33) ||
+      (c < 1.2 && gd(a, b, GT) < GT)
+    )
       return true;
     if (c < 6 && fine(a, b) < (c < 2 ? 0.38 : FT)) return true;
     return (
