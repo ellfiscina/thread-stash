@@ -4,9 +4,13 @@ import { codeOf, DMC, hexOf } from './dmc';
 import {
   ProjectDetails,
   ProjectSummary,
+  SaveMode,
   ThreadList,
   ThreadNeed,
 } from './types';
+
+// The most skeins one thread can have.
+export const MAX_SKEINS = 999;
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
@@ -111,19 +115,24 @@ export async function saveThreadAmount(id: number, amount: number) {
 
 export async function saveMoulineAmounts(
   amounts: Record<string, number>,
-  replace: boolean,
+  mode: SaveMode,
 ) {
   try {
     await sql.begin(async (tx) => {
       const collectionId = await moulineId(tx);
       const ids = await moulineByCode(tx, collectionId);
-      if (replace) {
+      if (mode === 'replace') {
         await tx`UPDATE thread SET amount = 0 WHERE collection_id = ${collectionId}`;
       }
       const added = [];
       for (const [code, amount] of Object.entries(amounts)) {
         const id = ids.get(code);
-        if (id) {
+        if (id && mode === 'add') {
+          await tx`
+            UPDATE thread
+            SET amount = LEAST(COALESCE(amount, 0) + ${amount}, ${MAX_SKEINS})
+            WHERE id = ${id}`;
+        } else if (id) {
           await tx`UPDATE thread SET amount = ${amount} WHERE id = ${id}`;
         } else if (amount > 0) {
           added.push(newThread(code, amount, collectionId));

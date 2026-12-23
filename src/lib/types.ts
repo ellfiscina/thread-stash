@@ -43,6 +43,10 @@ export interface ThreadNeed {
   skeins: number;
 }
 
+// How saved amounts meet the ones already there: 'set' overwrites the threads
+// listed, 'add' adds to them, 'replace' also sets every other thread to 0.
+export type SaveMode = 'set' | 'add' | 'replace';
+
 export interface ActionResult {
   ok: boolean;
   message?: string;

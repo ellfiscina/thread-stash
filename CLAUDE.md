@@ -87,6 +87,7 @@ The `POSTGRES_URL` is required — the database connection uses SSL (`ssl: 'requ
 npm run dev     # Start development server at http://localhost:3000
 npm run build   # Production build
 npm run start   # Start production server
+npm test        # Run the tests against a throwaway local database
 npm run lint    # Run ESLint (`eslint .`; reports warnings/errors)
 ```
 
@@ -94,7 +95,7 @@ npm run lint    # Run ESLint (`eslint .`; reports warnings/errors)
 
 Every page that reads the database is rendered per request, so `npm run build` doesn't need a database.
 
-There is currently no test suite — no test framework is configured.
+`npm test` runs `tests/` with Node's built-in runner through `tsx`. The tests start their own throwaway PostgreSQL server and never read `POSTGRES_URL`, so they can't touch real data. They need the PostgreSQL server programs installed (`pg_config` on the `PATH`, or `PG_BIN` set to their folder), `openssl`, and a non-root user.
 
 ---
 
@@ -269,7 +270,7 @@ Relationships:
 
 ## Things That Don't Exist (Yet)
 
-- No test framework (no Jest, Vitest, or testing library)
+- No component or browser tests (`tests/` covers database writes only)
 - No CI/CD pipeline configuration
 - No user accounts (one shared passcode protects editing)
 - No API routes (reads use RSC, changes use server actions)
